@@ -108,6 +108,8 @@
   }
   .chip.selected{background:#ffd97a;transform:rotate(-1.5deg)}
   .chip.locked{background:#e8e0d3;color:#a3968a;border-style:dashed}
+  /* 展开/收起：独占一行，虚线边框 + 淡底色，和谱子区分开 */
+  .chip.toggle{flex:1 0 100%;background:#fffaf0;color:#8a7668;border-style:dashed;font-size:15px;padding:9px 14px}
 
   /* 游戏界面 */
   #screen-game{justify-content:flex-start;gap:12px;padding-top:14px;
@@ -320,7 +322,7 @@
 </div>
 
 <div id="toast" class="wobbly"></div>
-<span id="ver" title="版本号">v1.5</span>
+<span id="ver" title="版本号">v1.6</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -419,10 +421,10 @@ function loadStore(){
     const raw=localStorage.getItem('yinFuGameSave');
     if(raw){
       const s=JSON.parse(raw);
-      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',muted:!!s.muted};
+      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',muted:!!s.muted,expanded:!!s.expanded};
     }
   }catch(e){}
-  return {coins:0,owned:['twinkle'],selected:'twinkle'};
+  return {coins:0,owned:['twinkle'],selected:'twinkle',expanded:false};
 }
 const store=loadStore();
 function saveStore(){try{localStorage.setItem('yinFuGameSave',JSON.stringify(store));}catch(e){}}
@@ -542,7 +544,10 @@ function stopBgm(){if(game&&game.bgmTimer)clearInterval(game.bgmTimer);game.bgmT
 function renderStart(){
   el.coins.textContent=store.coins;
   el.chipList.innerHTML='';
-  for(const lv of LEVELS){
+  const expanded=!!store.expanded;
+  // 折叠时只显示已拥有的歌；展开时显示全部
+  const shown=expanded?LEVELS:LEVELS.filter(lv=>store.owned.includes(lv.id));
+  for(const lv of shown){
     const owned=store.owned.includes(lv.id);
     const chip=document.createElement('button');
     chip.className='chip'+(owned?(store.selected===lv.id?' selected':''):' locked');
@@ -555,6 +560,18 @@ function renderStart(){
     });
     el.chipList.appendChild(chip);
   }
+  // 展开/收起按钮
+  const toggle=document.createElement('button');
+  toggle.id='btnToggleList';
+  toggle.className='chip toggle';
+  toggle.setAttribute('aria-expanded',expanded?'true':'false');
+  toggle.innerHTML=expanded
+    ?'▲ 收起列表'
+    :'▾ 展开全部 '+LEVELS.length+' 首 <small>还有 '+(LEVELS.length-shown.length)+' 首可兑换</small>';
+  toggle.addEventListener('click',()=>{
+    store.expanded=!expanded;saveStore();renderStart();
+  });
+  el.chipList.appendChild(toggle);
 }
 
 /* ---------------- 搜索歌曲 ---------------- */
