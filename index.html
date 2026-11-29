@@ -178,6 +178,7 @@
     <div class="hud-box wobbly">分数 <span id="hudScore" class="hud-score">0</span>/100</div>
     <div id="hudTime" class="hud-box wobbly hud-time">⏰ 3:00</div>
     <div id="hudSong" class="hud-box wobbly">♪ 小星星</div>
+    <button id="btnMute" class="btn btn-small" title="音乐开关">🔊</button>
     <button id="btnQuit" class="btn btn-small" title="回到主界面">✕</button>
   </div>
   <div id="playArea" class="wobbly"></div>
@@ -279,7 +280,7 @@ function loadStore(){
     const raw=localStorage.getItem('yinFuGameSave');
     if(raw){
       const s=JSON.parse(raw);
-      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle'};
+      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',muted:!!s.muted};
     }
   }catch(e){}
   return {coins:0,owned:['twinkle'],selected:'twinkle'};
@@ -313,7 +314,8 @@ if(typeof WeixinJSBridge!=="undefined"){wxAudioInit();}
 else{document.addEventListener("WeixinJSBridgeReady",wxAudioInit,false);}
 function playTone(freq,dur,type,vol,when){
   dur=dur||0.4;type=type||'triangle';vol=vol||0.15;when=when||0;
-  if(!actx)return;
+  if(!actx||muted)return;
+  if(when<0)when=0;
   const t=actx.currentTime+when;
   const o=actx.createOscillator(),g=actx.createGain();
   o.type=type;o.frequency.value=freq;
@@ -337,6 +339,44 @@ function playMelodyNote(){
   playTone(noteFreq(m[game.melodyIdx%m.length]),0.45,'triangle',0.16);
   game.melodyIdx++;
 }
+
+/* ---------------- 背景伴奏：低音+和弦"咚-哒"，跟随谱子自动配和弦 ---------------- */
+let muted=!!store.muted;
+const BPM={twinkle:104,tiger:116,bee:110,ode:108,birthday:104,mary:112,boat:116,bridge:112,jingle:124,doremi:116};
+const CHORDS={C:['C3','E3','G3'],F:['F3','A3','C4'],G:['G3','B3','D4']};
+const BASS={C:'C2',F:'F2',G:'G2'};
+function chordOf(note){
+  const m=note.match(/^([A-G])(#?)/);
+  if(!m)return 'C';
+  const pc=m[1]+(m[2]||'');
+  if(pc==='F'||pc==='A'||pc==='A#')return 'F';
+  if(pc==='D'||pc==='B')return 'G';
+  return 'C';
+}
+function scheduleBgm(){
+  if(!game||game.over||game.pausedRemaining!=null||!actx)return;
+  const level=game.level;
+  const beat=60/(BPM[level.id]||110);
+  while(game.bgmNext<actx.currentTime+0.35){
+    const t=game.bgmNext-actx.currentTime;
+    const note=level.melody[game.bgmIdx%level.melody.length];
+    const chord=chordOf(note);
+    if(game.bgmIdx%2===0){
+      playTone(noteFreq(BASS[chord]),beat*0.85,'sine',0.11,t);      // 咚：低音
+    }else{
+      CHORDS[chord].forEach(n=>playTone(noteFreq(n),beat*0.7,'triangle',0.035,t)); // 哒：和弦
+    }
+    game.bgmIdx++;
+    game.bgmNext+=beat;
+  }
+}
+function startBgm(){
+  if(!actx||!game)return;
+  stopBgm();
+  game.bgmNext=actx.currentTime+0.3;
+  game.bgmTimer=setInterval(scheduleBgm,110);
+}
+function stopBgm(){if(game&&game.bgmTimer)clearInterval(game.bgmTimer);game.bgmTimer=null;}
 
 /* ---------------- 主界面 ---------------- */
 function renderStart(){
@@ -400,7 +440,7 @@ function startGame(){
   ensureAudio();
   const level=LEVELS.find(l=>l.id===store.selected)||LEVELS[0];
   game={level:level,score:0,melodyIdx:0,over:false,endAt:Date.now()+GAME_MS,
-        spawnTimer:null,tickTimer:null,pausedRemaining:null};
+        spawnTimer:null,tickTimer:null,bgmTimer:null,bgmIdx:0,bgmNext:0,pausedRemaining:null};
   el.hudScore.textContent='0';
   el.hudSong.textContent='♪ '+level.name;
   el.playArea.innerHTML='';
@@ -409,6 +449,7 @@ function startGame(){
   game.spawnTimer=setInterval(spawnNote,level.spawn);
   game.tickTimer=setInterval(tick,200);
   spawnNote(); // 开局立刻出一个
+  startBgm();  // 背景伴奏开始
 }
 
 function tick(){
@@ -484,6 +525,7 @@ function onNoteTap(e){
 function endGame(win){
   if(!game||game.over)return;
   game.over=true;
+  stopBgm();
   clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
   el.playArea.innerHTML='';
   el.pauseMask.classList.remove('show');
@@ -507,6 +549,7 @@ function endGame(win){
 function quitGame(){
   if(!game)return;
   game.over=true;
+  stopBgm();
   clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
   el.playArea.innerHTML='';
   el.pauseMask.classList.remove('show');
@@ -535,6 +578,7 @@ function launchConfetti(){
 function pauseGame(){
   if(!game||game.over||game.pausedRemaining!=null)return;
   game.pausedRemaining=game.endAt-Date.now();
+  stopBgm();
   clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
   el.pauseMask.classList.add('show');
 }
@@ -544,6 +588,7 @@ function resumeGame(){
   game.pausedRemaining=null;
   game.spawnTimer=setInterval(spawnNote,game.level.spawn);
   game.tickTimer=setInterval(tick,200);
+  startBgm();
   el.pauseMask.classList.remove('show');
 }
 document.addEventListener('visibilitychange',()=>{
@@ -561,6 +606,14 @@ $('btnWinBack').addEventListener('click',()=>{renderStart();showScreen('screen-s
 $('btnLoseAgain').addEventListener('click',startGame);
 $('btnLoseBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
 $('btnQuit').addEventListener('click',quitGame);
+$('btnMute').addEventListener('click',()=>{
+  muted=!muted;
+  store.muted=muted;saveStore();
+  $('btnMute').textContent=muted?'🔇':'🔊';
+  toast(muted?'音乐已关闭':'音乐已开启');
+});
+function initMuteBtn(){$('btnMute').textContent=muted?'🔇':'🔊';}
+initMuteBtn();
 
 // 按钮按下的小音效
 document.addEventListener('pointerdown',e=>{
@@ -579,7 +632,7 @@ function toast(msg){
 
 renderStart();
 // 供自动化测试使用
-window.__yinFu={startGame,endGame,store,LEVELS};
+window.__yinFu={startGame,endGame,store,LEVELS,getGame:()=>game,getActx:()=>actx,setMuted:v=>{muted=v;},pauseGame,resumeGame};
 </script>
 
 </body>

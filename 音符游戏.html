@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="3分钟点够100分！蜡笔画的儿童音乐点击游戏。">
+<meta property="og:title" content="音符游戏">
+<meta property="og:description" content="3分钟点够100分！一起来点音符吧～">
+<title>音符游戏｜3分钟挑战100分</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Yuanti SC","YouYuan","Chalkboard SE","Comic Sans MS","幼圆","Microsoft YaHei",sans-serif;
+    color:#5a4a42;
+    background-color:#fff9ef;
+    background-image:radial-gradient(#f0e2c8 1.2px,transparent 1.3px);
+    background-size:26px 26px;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    touch-action:manipulation;
+    overflow:hidden;
+  }
+  small{font-size:.72em;color:#93826f;font-weight:normal}
+
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:14px}
+  .screen.active{display:flex}
+
+  /* 蜡笔手绘边框 */
+  .wobbly{border:3px solid #5a4a42;border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+
+  .title{
+    font-size:clamp(42px,10vw,68px);font-weight:bold;color:#ff8a8a;
+    letter-spacing:4px;transform:rotate(-2deg);
+    filter:url(#crayon-soft);text-shadow:3px 3px 0 #ffd9d9;
+  }
+  .title2{
+    font-size:clamp(30px,7vw,42px);font-weight:bold;color:#7fa7e8;
+    transform:rotate(-1.5deg);filter:url(#crayon-soft);text-shadow:3px 3px 0 #dfe9ff;
+  }
+  .subtitle{font-size:17px;color:#8a7668;transform:rotate(-1deg)}
+
+  .coins{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;font-size:20px;font-weight:bold;background:#fff}
+
+  .btn{
+    font-family:inherit;font-size:22px;padding:14px 34px;cursor:pointer;color:#5a4a42;
+    background:#ffd97a;border:3px solid #5a4a42;
+    border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+    box-shadow:3px 4px 0 rgba(90,74,66,.25);
+    transition:transform .08s;
+  }
+  .btn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 rgba(90,74,66,.25)}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .btn-big{font-size:26px;padding:16px 44px}
+  .btn-small{font-size:16px;padding:8px 16px}
+  .btn-pink{background:#ffa8c9}
+  .btn-blue{background:#8ab6ff}
+  .btn-green{background:#8fd694}
+  .btn.owned{background:#d8ead0}
+  .btn-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+
+  /* 谱子选择 chips */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:460px}
+  .chip{
+    font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;color:#5a4a42;
+    background:#fff;border:3px solid #5a4a42;
+    border-radius:225px 15px 255px 15px/15px 255px 15px 225px;
+  }
+  .chip.selected{background:#ffd97a;transform:rotate(-1.5deg)}
+  .chip.locked{background:#e8e0d3;color:#a3968a;border-style:dashed}
+
+  /* 游戏界面 */
+  #screen-game{justify-content:flex-start;gap:12px;padding-top:14px}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;max-width:560px}
+  .hud-box{padding:8px 16px;font-size:18px;font-weight:bold;background:#fff}
+  .hud-score{color:#e0777a}
+  .hud-time.low{color:#e05656;animation:pulse .8s infinite}
+  @keyframes pulse{50%{transform:scale(1.12)}}
+  #playArea{
+    position:relative;width:100%;max-width:560px;flex:1;min-height:300px;
+    background:rgba(255,255,255,.55);overflow:hidden;touch-action:none;
+  }
+
+  .note{
+    position:absolute;width:64px;height:64px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--c);transform:rotate(var(--rot));
+  }
+  .note svg{width:100%;height:100%;filter:url(#crayon)}
+  .pop-in{animation:popIn .3s ease-out}
+  @keyframes popIn{from{transform:scale(0) rotate(var(--rot))}to{transform:scale(1) rotate(var(--rot))}}
+  .warn{animation:wob .5s ease-in-out infinite alternate}
+  @keyframes wob{
+    from{transform:rotate(var(--rot)) scale(1);opacity:1}
+    to{transform:rotate(calc(var(--rot) + 8deg)) scale(1.12);opacity:.55}
+  }
+  .burst{animation:burst .35s ease-out forwards;pointer-events:none}
+  @keyframes burst{to{transform:scale(1.6) rotate(var(--rot));opacity:0}}
+  .gone{animation:gone .25s ease-in forwards;pointer-events:none}
+  @keyframes gone{to{transform:scale(.3);opacity:0}}
+
+  .score-pop{
+    position:absolute;font-size:20px;font-weight:bold;color:#e0777a;
+    pointer-events:none;animation:floatUp .7s ease-out forwards;
+  }
+  @keyframes floatUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-46px);opacity:0}}
+
+  /* 胜利 / 失败 */
+  .great{
+    font-size:clamp(56px,14vw,96px);font-weight:bold;color:#7bc47f;
+    filter:url(#crayon-soft);transform:rotate(-3deg);text-shadow:4px 4px 0 #d9f2da;
+  }
+  .lose-title{
+    font-size:clamp(48px,12vw,80px);font-weight:bold;color:#e05656;
+    filter:url(#crayon-soft);transform:rotate(2deg);text-shadow:4px 4px 0 #ffd9d9;
+  }
+  .reward{font-size:22px;font-weight:bold;color:#d19a3a;background:#fff7e0;padding:8px 20px}
+  #winConfetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+  .confetti{position:absolute;top:-8%;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(540deg);opacity:.6}}
+
+  /* 商店 */
+  #shopList{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow-y:auto;padding:4px}
+  .shop-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#fff}
+  .shop-name{font-size:19px;font-weight:bold}
+  .shop-meta{font-size:13.5px;color:#93826f;margin-top:4px}
+
+  /* 暂停遮罩 & 提示 */
+  #pauseMask{
+    position:fixed;inset:0;background:rgba(255,249,239,.93);display:none;
+    align-items:center;justify-content:center;flex-direction:column;gap:16px;
+    z-index:60;font-size:24px;font-weight:bold;
+  }
+  #pauseMask.show{display:flex}
+  #toast{
+    position:fixed;bottom:34px;left:50%;transform:translateX(-50%) translateY(20px);
+    opacity:0;padding:10px 22px;background:#fff;font-size:16px;font-weight:bold;
+    transition:all .25s;pointer-events:none;z-index:99;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:480px){
+    .hud-box{font-size:15px;padding:6px 10px}
+    .btn-big{font-size:22px;padding:13px 30px}
+    .btn{font-size:19px;padding:12px 26px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 蜡笔手绘滤镜 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="crayon" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.13" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/>
+    </filter>
+    <filter id="crayon-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- 主界面 -->
+<div id="screen-start" class="screen active">
+  <div class="coins wobbly">🪙 <span id="coinCount">0</span> 金币</div>
+  <h1 class="title">音符游戏</h1>
+  <p class="subtitle">点音符得分 · 3分钟拿够100分就赢啦！</p>
+  <div id="chipList" class="chips"></div>
+  <div class="btn-row">
+    <button id="btnStart" class="btn btn-big">开始游戏</button>
+    <button id="btnShop" class="btn btn-pink">兑换谱子</button>
+  </div>
+</div>
+
+<!-- 游戏界面 -->
+<div id="screen-game" class="screen">
+  <div class="hud">
+    <div class="hud-box wobbly">分数 <span id="hudScore" class="hud-score">0</span>/100</div>
+    <div id="hudTime" class="hud-box wobbly hud-time">⏰ 3:00</div>
+    <div id="hudSong" class="hud-box wobbly">♪ 小星星</div>
+    <button id="btnMute" class="btn btn-small" title="音乐开关">🔊</button>
+    <button id="btnQuit" class="btn btn-small" title="回到主界面">✕</button>
+  </div>
+  <div id="playArea" class="wobbly"></div>
+</div>
+
+<!-- 胜利界面 -->
+<div id="screen-win" class="screen">
+  <div class="great">Great!</div>
+  <div id="winSong" class="hud-box wobbly">♪ 小星星</div>
+  <div id="winReward" class="reward wobbly">+5 金币</div>
+  <div class="btn-row">
+    <button id="btnWinAgain" class="btn btn-big">再来一局</button>
+    <button id="btnWinBack" class="btn btn-blue">返回</button>
+  </div>
+</div>
+<div id="winConfetti"></div>
+
+<!-- 失败界面 -->
+<div id="screen-lose" class="screen">
+  <div class="lose-title">失败</div>
+  <div id="loseScore" class="hud-box wobbly">这次得了 0 分</div>
+  <p class="subtitle">差一点点，再试一次吧！</p>
+  <div class="btn-row">
+    <button id="btnLoseAgain" class="btn btn-big">再来一局</button>
+    <button id="btnLoseBack" class="btn btn-blue">返回</button>
+  </div>
+</div>
+
+<!-- 商店 -->
+<div id="screen-shop" class="screen">
+  <h2 class="title2">兑换谱子</h2>
+  <div class="coins wobbly">🪙 <span id="shopCoins">0</span> 金币</div>
+  <div id="shopList"></div>
+  <button id="btnShopBack" class="btn btn-blue">返回</button>
+</div>
+
+<!-- 暂停遮罩 -->
+<div id="pauseMask">
+  <div>⏸ 休息一下～</div>
+  <button id="btnResume" class="btn">继续游戏</button>
+</div>
+
+<div id="toast" class="wobbly"></div>
+<!-- 微信分享卡片缩略图（页面上不可见） -->
+<img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
+
+<script>
+'use strict';
+/* ---------------- 谱子（关卡）数据：越贵越难，胜利奖励金币越多 ---------------- */
+const LEVELS=[
+  {id:'twinkle',name:'小星星',price:0,stars:1,spawn:2000,life:5000,reward:5,
+   melody:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4',
+           'G4','G4','F4','F4','E4','E4','D4','G4','G4','F4','F4','E4','E4','D4',
+           'C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4']},
+  {id:'tiger',name:'两只老虎',price:5,stars:2,spawn:1700,life:4500,reward:8,
+   melody:['C4','D4','E4','C4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4',
+           'G4','A4','G4','F4','E4','C4','G4','A4','G4','F4','E4','C4','D4','G3','C4','D4','G3','C4']},
+  {id:'bee',name:'小蜜蜂',price:10,stars:3,spawn:1400,life:4000,reward:12,
+   melody:['G4','E4','E4','F4','D4','D4','C4','D4','E4','F4','G4','G4','G4',
+           'G4','E4','E4','F4','D4','D4','C4','E4','G4','G4','C4']},
+  {id:'ode',name:'欢乐颂',price:15,stars:4,spawn:1200,life:3500,reward:16,
+   melody:['E4','E4','F4','G4','G4','F4','E4','D4','C4','C4','D4','E4','E4','D4','D4',
+           'E4','E4','F4','G4','G4','F4','E4','D4','C4','C4','D4','E4','D4','C4','C4']},
+  {id:'birthday',name:'生日快乐',price:20,stars:5,spawn:1000,life:3000,reward:20,
+   melody:['C4','C4','D4','C4','F4','E4','C4','C4','D4','C4','G4','F4',
+           'C4','C4','C5','A4','F4','E4','D4','A#4','A#4','A4','F4','G4','F4']},
+  {id:'mary',name:'小羊羔',price:25,stars:6,spawn:900,life:2800,reward:24,
+   melody:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4',
+           'E4','D4','C4','D4','E4','E4','E4','E4','D4','D4','E4','D4','C4']},
+  {id:'boat',name:'划船歌',price:30,stars:7,spawn:850,life:2600,reward:28,
+   melody:['C4','C4','C4','D4','E4','E4','D4','E4','F4','G4',
+           'C5','C5','C5','G4','G4','G4','E4','E4','E4','C4','C4','C4',
+           'G4','F4','E4','D4','C4']},
+  {id:'bridge',name:'伦敦桥',price:35,stars:8,spawn:800,life:2500,reward:32,
+   melody:['G4','A4','G4','F4','E4','F4','G4','D4','E4','F4','E4','F4','G4',
+           'G4','A4','G4','F4','E4','F4','G4','D4','G4','E4','C4']},
+  {id:'jingle',name:'铃儿响叮当',price:40,stars:9,spawn:700,life:2300,reward:38,
+   melody:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4',
+           'F4','F4','F4','F4','F4','E4','E4','E4','E4','D4','D4','E4','D4','G4',
+           'E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4',
+           'F4','F4','F4','F4','F4','E4','E4','E4','G4','G4','F4','D4','C4']},
+  {id:'doremi',name:'哆来咪',price:45,stars:10,spawn:600,life:2100,reward:45,
+   melody:['C4','D4','E4','C4','E4','C4','E4',
+           'D4','E4','F4','E4','F4','E4','F4',
+           'E4','F4','G4','F4','G4','F4','G4',
+           'F4','G4','A4','F4','A4','F4','A4',
+           'G4','A4','B4','G4','B4','G4','B4',
+           'A4','B4','C5','A4','C5','A4','C5',
+           'B4','C5','D5','B4','D5','B4','D5',
+           'C5','B4','A4','G4','F4','E4','D4','C4']},
+];
+const NOTE_COLORS=['#ff8a8a','#8ab6ff','#8fd694','#ffd97a','#c9a0ff','#ffa8c9'];
+const NOTE_SVG='<svg viewBox="0 0 44 52" aria-hidden="true"><ellipse cx="14" cy="42" rx="10" ry="7.5" fill="currentColor" transform="rotate(-18 14 42)"/><rect x="22" y="6" width="4" height="37" rx="2" fill="currentColor"/><path d="M26 6 C33 9 37 15 36 24 C35 17 31 13 26 12 Z" fill="currentColor"/></svg>';
+const GOAL=100, GAME_MS=180000, MAX_NOTES=12;
+
+/* ---------------- 存档（金币 / 已购谱子 / 当前谱子） ---------------- */
+function loadStore(){
+  try{
+    const raw=localStorage.getItem('yinFuGameSave');
+    if(raw){
+      const s=JSON.parse(raw);
+      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',muted:!!s.muted};
+    }
+  }catch(e){}
+  return {coins:0,owned:['twinkle'],selected:'twinkle'};
+}
+const store=loadStore();
+function saveStore(){try{localStorage.setItem('yinFuGameSave',JSON.stringify(store));}catch(e){}}
+
+/* ---------------- DOM ---------------- */
+const $=id=>document.getElementById(id);
+const el={
+  coins:$('coinCount'),chipList:$('chipList'),playArea:$('playArea'),
+  hudScore:$('hudScore'),hudTime:$('hudTime'),hudSong:$('hudSong'),
+  winReward:$('winReward'),winSong:$('winSong'),loseScore:$('loseScore'),
+  shopCoins:$('shopCoins'),shopList:$('shopList'),
+  toast:$('toast'),pauseMask:$('pauseMask'),confetti:$('winConfetti'),
+};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+}
+
+/* ---------------- 音效（Web Audio 合成，无需音频文件） ---------------- */
+let actx=null;
+function ensureAudio(){
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(actx&&actx.state==='suspended')actx.resume();
+}
+// 微信内置浏览器提前初始化音频
+function wxAudioInit(){ensureAudio();}
+if(typeof WeixinJSBridge!=="undefined"){wxAudioInit();}
+else{document.addEventListener("WeixinJSBridgeReady",wxAudioInit,false);}
+function playTone(freq,dur,type,vol,when){
+  dur=dur||0.4;type=type||'triangle';vol=vol||0.15;when=when||0;
+  if(!actx||muted)return;
+  if(when<0)when=0;
+  const t=actx.currentTime+when;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(actx.destination);
+  o.start(t);o.stop(t+dur+0.05);
+}
+function noteFreq(n){
+  const semis={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const m=n.match(/^([A-G])(#?)(\d)$/);
+  if(!m)return 440;
+  const midi=(parseInt(m[3],10)+1)*12+semis[m[1]]+(m[2]?1:0);
+  return 440*Math.pow(2,(midi-69)/12);
+}
+function playMelodyNote(){
+  ensureAudio();
+  if(!game)return;
+  const m=game.level.melody;
+  playTone(noteFreq(m[game.melodyIdx%m.length]),0.45,'triangle',0.16);
+  game.melodyIdx++;
+}
+
+/* ---------------- 背景伴奏：低音+和弦"咚-哒"，跟随谱子自动配和弦 ---------------- */
+let muted=!!store.muted;
+const BPM={twinkle:104,tiger:116,bee:110,ode:108,birthday:104,mary:112,boat:116,bridge:112,jingle:124,doremi:116};
+const CHORDS={C:['C3','E3','G3'],F:['F3','A3','C4'],G:['G3','B3','D4']};
+const BASS={C:'C2',F:'F2',G:'G2'};
+function chordOf(note){
+  const m=note.match(/^([A-G])(#?)/);
+  if(!m)return 'C';
+  const pc=m[1]+(m[2]||'');
+  if(pc==='F'||pc==='A'||pc==='A#')return 'F';
+  if(pc==='D'||pc==='B')return 'G';
+  return 'C';
+}
+function scheduleBgm(){
+  if(!game||game.over||game.pausedRemaining!=null||!actx)return;
+  const level=game.level;
+  const beat=60/(BPM[level.id]||110);
+  while(game.bgmNext<actx.currentTime+0.35){
+    const t=game.bgmNext-actx.currentTime;
+    const note=level.melody[game.bgmIdx%level.melody.length];
+    const chord=chordOf(note);
+    if(game.bgmIdx%2===0){
+      playTone(noteFreq(BASS[chord]),beat*0.85,'sine',0.11,t);      // 咚：低音
+    }else{
+      CHORDS[chord].forEach(n=>playTone(noteFreq(n),beat*0.7,'triangle',0.035,t)); // 哒：和弦
+    }
+    game.bgmIdx++;
+    game.bgmNext+=beat;
+  }
+}
+function startBgm(){
+  if(!actx||!game)return;
+  stopBgm();
+  game.bgmNext=actx.currentTime+0.3;
+  game.bgmTimer=setInterval(scheduleBgm,110);
+}
+function stopBgm(){if(game&&game.bgmTimer)clearInterval(game.bgmTimer);game.bgmTimer=null;}
+
+/* ---------------- 主界面 ---------------- */
+function renderStart(){
+  el.coins.textContent=store.coins;
+  el.chipList.innerHTML='';
+  for(const lv of LEVELS){
+    const owned=store.owned.includes(lv.id);
+    const chip=document.createElement('button');
+    chip.className='chip'+(owned?(store.selected===lv.id?' selected':''):' locked');
+    chip.innerHTML=owned
+      ?'♪ '+lv.name+' <small>'+'★'.repeat(lv.stars)+'</small>'
+      :'🔒 '+lv.name+' <small>'+lv.price+'🪙</small>';
+    chip.addEventListener('click',()=>{
+      if(owned){store.selected=lv.id;saveStore();renderStart();}
+      else{openShop();}
+    });
+    el.chipList.appendChild(chip);
+  }
+}
+
+/* ---------------- 商店 ---------------- */
+function openShop(){renderShop();showScreen('screen-shop');}
+function renderShop(){
+  el.shopCoins.textContent=store.coins;
+  el.shopList.innerHTML='';
+  for(const lv of LEVELS){
+    const owned=store.owned.includes(lv.id);
+    const card=document.createElement('div');
+    card.className='shop-card wobbly';
+    card.innerHTML='<div><div class="shop-name">♪ '+lv.name+' <small>'+'★'.repeat(lv.stars)+'</small></div>'
+      +'<div class="shop-meta">音符每 '+(lv.spawn/1000)+' 秒出现 1 个 · 停留 '+(lv.life/1000)+' 秒 · 胜利 +'+lv.reward+' 金币</div></div>';
+    const b=document.createElement('button');
+    b.className='btn btn-small';
+    if(owned){
+      b.classList.add('owned');
+      if(store.selected===lv.id){b.textContent='使用中';b.disabled=true;}
+      else{
+        b.textContent='使用';
+        b.addEventListener('click',()=>{store.selected=lv.id;saveStore();renderShop();toast('已选择「'+lv.name+'」');});
+      }
+    }else{
+      b.textContent=lv.price+' 🪙';
+      if(store.coins<lv.price)b.disabled=true;
+      b.addEventListener('click',()=>{
+        if(store.coins<lv.price){toast('金币不够，先去赢几局吧！');return;}
+        store.coins-=lv.price;store.owned.push(lv.id);store.selected=lv.id;saveStore();
+        toast('买到「'+lv.name+'」啦！');
+        renderShop();
+      });
+    }
+    card.appendChild(b);
+    el.shopList.appendChild(card);
+  }
+}
+
+/* ---------------- 游戏主逻辑 ---------------- */
+let game=null;
+
+function startGame(){
+  if(game&&!game.over)return; // 防止连点造成双开
+  ensureAudio();
+  const level=LEVELS.find(l=>l.id===store.selected)||LEVELS[0];
+  game={level:level,score:0,melodyIdx:0,over:false,endAt:Date.now()+GAME_MS,
+        spawnTimer:null,tickTimer:null,bgmTimer:null,bgmIdx:0,bgmNext:0,pausedRemaining:null};
+  el.hudScore.textContent='0';
+  el.hudSong.textContent='♪ '+level.name;
+  el.playArea.innerHTML='';
+  updateTimer(GAME_MS);
+  showScreen('screen-game');
+  game.spawnTimer=setInterval(spawnNote,level.spawn);
+  game.tickTimer=setInterval(tick,200);
+  spawnNote(); // 开局立刻出一个
+  startBgm();  // 背景伴奏开始
+}
+
+function tick(){
+  if(!game)return;
+  const remain=game.endAt-Date.now();
+  updateTimer(Math.max(0,remain));
+  if(remain<=0)endGame(false);
+}
+
+function updateTimer(ms){
+  const s=Math.ceil(ms/1000);
+  const m=Math.floor(s/60),r=s%60;
+  el.hudTime.textContent='⏰ '+m+':'+String(r).padStart(2,'0');
+  el.hudTime.classList.toggle('low',s<=30);
+}
+
+function spawnNote(){
+  if(!game||game.over)return;
+  if(el.playArea.querySelectorAll('.note').length>=MAX_NOTES)return;
+  const level=game.level;
+  const n=document.createElement('div');
+  n.className='note pop-in';
+  n.style.setProperty('--c',NOTE_COLORS[Math.floor(Math.random()*NOTE_COLORS.length)]);
+  n.style.setProperty('--rot',(Math.random()*30-15).toFixed(1)+'deg');
+  // 随机位置，尽量避免和现有音符重叠
+  const w=el.playArea.clientWidth,h=el.playArea.clientHeight,size=64;
+  let x=8,y=8;
+  for(let i=0;i<10;i++){
+    x=8+Math.random()*Math.max(1,w-size-16);
+    y=8+Math.random()*Math.max(1,h-size-16);
+    let ok=true;
+    for(const o of el.playArea.children){
+      if(!o.classList.contains('note'))continue;
+      const ox=parseFloat(o.style.left)+32,oy=parseFloat(o.style.top)+32;
+      if(Math.hypot(x+32-ox,y+32-oy)<76){ok=false;break;}
+    }
+    if(ok)break;
+  }
+  n.style.left=x+'px';
+  n.style.top=y+'px';
+  n.innerHTML=NOTE_SVG;
+  if(window.PointerEvent){n.addEventListener('pointerdown',onNoteTap);}
+  else{n.addEventListener('touchstart',onNoteTap,{passive:true});n.addEventListener('mousedown',onNoteTap);}
+  el.playArea.appendChild(n);
+  setTimeout(()=>{if(n.isConnected)n.classList.add('warn');},Math.max(0,level.life-1500));
+  setTimeout(()=>{
+    if(n.isConnected){n.classList.add('gone');setTimeout(()=>n.remove(),250);}
+  },level.life);
+}
+
+function onNoteTap(e){
+  if(!game||game.over)return;
+  const n=e.currentTarget;
+  if(n.dataset.tapped)return;
+  n.dataset.tapped='1';
+  game.score+=5;
+  el.hudScore.textContent=game.score;
+  playMelodyNote();
+  n.classList.remove('pop-in');
+  n.classList.add('burst');
+  setTimeout(()=>n.remove(),350);
+  // +5 飘字
+  const f=document.createElement('div');
+  f.className='score-pop';
+  f.textContent='+5';
+  f.style.left=n.style.left;
+  f.style.top=n.style.top;
+  el.playArea.appendChild(f);
+  setTimeout(()=>f.remove(),700);
+  if(game.score>=GOAL)endGame(true);
+}
+
+function endGame(win){
+  if(!game||game.over)return;
+  game.over=true;
+  stopBgm();
+  clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
+  el.playArea.innerHTML='';
+  el.pauseMask.classList.remove('show');
+  ensureAudio();
+  if(win){
+    store.coins+=game.level.reward;saveStore();
+    el.winSong.textContent='♪ '+game.level.name;
+    el.winReward.textContent='+'+game.level.reward+' 金币';
+    showScreen('screen-win');
+    launchConfetti();
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>playTone(f,0.4,'triangle',0.16,i*0.13));
+  }else{
+    el.loseScore.textContent='这次得了 '+game.score+' 分';
+    showScreen('screen-lose');
+    playTone(329.63,0.4,'sine',0.14,0);
+    playTone(261.63,0.6,'sine',0.14,0.3);
+  }
+  game=null;
+}
+
+function quitGame(){
+  if(!game)return;
+  game.over=true;
+  stopBgm();
+  clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
+  el.playArea.innerHTML='';
+  el.pauseMask.classList.remove('show');
+  game=null;
+  renderStart();
+  showScreen('screen-start');
+}
+
+function launchConfetti(){
+  el.confetti.innerHTML='';
+  const icons=['♪','♫','♩','🌟','✨'];
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span');
+    s.className='confetti';
+    s.textContent=icons[i%icons.length];
+    s.style.left=(Math.random()*100)+'%';
+    s.style.fontSize=(18+Math.random()*16)+'px';
+    s.style.color=NOTE_COLORS[i%NOTE_COLORS.length];
+    s.style.animationDelay=(Math.random()*1.2)+'s';
+    s.style.animationDuration=(1.8+Math.random()*1.6)+'s';
+    el.confetti.appendChild(s);
+  }
+}
+
+/* ---------------- 切后台自动暂停 ---------------- */
+function pauseGame(){
+  if(!game||game.over||game.pausedRemaining!=null)return;
+  game.pausedRemaining=game.endAt-Date.now();
+  stopBgm();
+  clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
+  el.pauseMask.classList.add('show');
+}
+function resumeGame(){
+  if(!game||game.pausedRemaining==null)return;
+  game.endAt=Date.now()+game.pausedRemaining;
+  game.pausedRemaining=null;
+  game.spawnTimer=setInterval(spawnNote,game.level.spawn);
+  game.tickTimer=setInterval(tick,200);
+  startBgm();
+  el.pauseMask.classList.remove('show');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)pauseGame();
+  else if(game&&game.pausedRemaining!=null)resumeGame();
+});
+el.pauseMask.addEventListener('click',resumeGame);
+
+/* ---------------- 按钮与初始化 ---------------- */
+$('btnStart').addEventListener('click',startGame);
+$('btnShop').addEventListener('click',openShop);
+$('btnShopBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
+$('btnWinAgain').addEventListener('click',startGame);
+$('btnWinBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
+$('btnLoseAgain').addEventListener('click',startGame);
+$('btnLoseBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
+$('btnQuit').addEventListener('click',quitGame);
+$('btnMute').addEventListener('click',()=>{
+  muted=!muted;
+  store.muted=muted;saveStore();
+  $('btnMute').textContent=muted?'🔇':'🔊';
+  toast(muted?'音乐已关闭':'音乐已开启');
+});
+function initMuteBtn(){$('btnMute').textContent=muted?'🔇':'🔊';}
+initMuteBtn();
+
+// 按钮按下的小音效
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.btn,.chip')){ensureAudio();playTone(740,0.07,'sine',0.07);}
+});
+// 游戏页面禁用长按菜单
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+let toastTimer=null;
+function toast(msg){
+  el.toast.textContent=msg;
+  el.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.toast.classList.remove('show'),1600);
+}
+
+renderStart();
+// 供自动化测试使用
+window.__yinFu={startGame,endGame,store,LEVELS,getGame:()=>game,getActx:()=>actx,setMuted:v=>{muted=v;},pauseGame,resumeGame};
+</script>
+
+</body>
+</html>
