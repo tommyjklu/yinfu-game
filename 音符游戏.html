@@ -110,6 +110,7 @@
   .chip.locked{background:#e8e0d3;color:#a3968a;border-style:dashed}
   /* 展开/收起：独占一行，虚线边框 + 淡底色，和谱子区分开 */
   .chip.toggle{flex:1 0 100%;background:#fffaf0;color:#8a7668;border-style:dashed;font-size:15px;padding:9px 14px}
+  .chip .del{margin-left:8px;color:#e05656;font-weight:bold;padding:0 2px}
 
   /* 游戏界面 */
   #screen-game{justify-content:flex-start;gap:12px;padding-top:14px;
@@ -205,6 +206,26 @@
   .search-item.locked{background:#e8e0d3;color:#a3968a;border-style:dashed;cursor:default}
   .search-item.selected{background:#ffd97a}
   .search-empty{text-align:center;color:#93826f;font-size:16px;padding:18px 6px}
+  .search-add{
+    display:block;width:100%;font-family:inherit;font-size:17px;padding:13px 14px;cursor:pointer;
+    color:#5a4a42;text-align:center;background:#e2f4e4;border:3px dashed #6ab86f;
+    border-radius:225px 15px 255px 15px/15px 255px 15px 225px;
+  }
+  /* 自定义歌曲编辑器 */
+  .custom-title{font-size:20px;font-weight:bold;text-align:center}
+  .custom-help{font-size:13.5px;color:#8a7668;line-height:1.6}
+  .custom-help b{color:#e0777a}
+  .custom-notes{
+    width:100%;font-family:inherit;font-size:17px;padding:10px 14px;color:#5a4a42;resize:vertical;
+    background:#fff9ef;outline:none;line-height:1.6;
+  }
+  .custom-notes:focus{background:#fff;box-shadow:0 0 0 3px rgba(255,217,122,.5)}
+  .custom-presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#93826f}
+  .preset{
+    font-family:inherit;font-size:13px;padding:4px 10px;cursor:pointer;color:#5a4a42;
+    background:#fff;border:2px solid #5a4a42;border-radius:12px 4px 12px 4px/4px 12px 4px 12px;
+  }
+  .custom-err{font-size:14px;color:#e05656;font-weight:bold;min-height:20px;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   @media (max-width:480px){
@@ -272,6 +293,22 @@
   </div>
 </div>
 
+<!-- 自定义歌曲编辑器 -->
+<div id="customMask" class="search-mask">
+  <div class="search-panel wobbly">
+    <div class="custom-title">✏️ 添加自定义歌曲</div>
+    <input id="customName" class="search-input wobbly" type="text" placeholder="歌名，比如：我的歌" maxlength="12" autocomplete="off">
+    <div class="custom-help">用简谱输入旋律，空格分开。1-7 是 do re mi fa sol la si，0 是休止，高音加 <b>'</b>（如 1'），低音加 <b>,</b>（如 5,）</div>
+    <textarea id="customNotes" class="custom-notes wobbly" rows="4" placeholder="例如：1 1 5 5 6 6 5 -" spellcheck="false"></textarea>
+    <div class="custom-presets"><small>试试示例：</small><span id="presetBtns"></span></div>
+    <div id="customErr" class="custom-err"></div>
+    <div class="btn-row">
+      <button id="btnCustomSave" class="btn btn-green">保存并使用</button>
+      <button id="btnCustomClose" class="btn btn-blue">取消</button>
+    </div>
+  </div>
+</div>
+
 <!-- 游戏界面 -->
 <div id="screen-game" class="screen">
   <div class="hud">
@@ -322,7 +359,7 @@
 </div>
 
 <div id="toast" class="wobbly"></div>
-<span id="ver" title="版本号">v1.7</span>
+<span id="ver" title="版本号">v1.8</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -421,10 +458,10 @@ function loadStore(){
     const raw=localStorage.getItem('yinFuGameSave');
     if(raw){
       const s=JSON.parse(raw);
-      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',muted:!!s.muted,expanded:!!s.expanded};
+      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',muted:!!s.muted,expanded:!!s.expanded,custom:Array.isArray(s.custom)?s.custom:[]};
     }
   }catch(e){}
-  return {coins:0,owned:['twinkle'],selected:'twinkle',expanded:false};
+  return {coins:0,owned:['twinkle'],selected:'twinkle',expanded:false,custom:[]};
 }
 const store=loadStore();
 function saveStore(){try{localStorage.setItem('yinFuGameSave',JSON.stringify(store));}catch(e){}}
@@ -438,6 +475,8 @@ const el={
   shopCoins:$('shopCoins'),shopList:$('shopList'),
   toast:$('toast'),pauseMask:$('pauseMask'),confetti:$('winConfetti'),
   searchMask:$('searchMask'),searchInput:$('searchInput'),searchResults:$('searchResults'),
+  customMask:$('customMask'),customName:$('customName'),customNotes:$('customNotes'),
+  customErr:$('customErr'),presetBtns:$('presetBtns'),
 };
 
 function showScreen(id){
@@ -545,12 +584,14 @@ function renderStart(){
   el.coins.textContent=store.coins;
   el.chipList.innerHTML='';
   const expanded=!!store.expanded;
+  const customs=customLevels();
+  const all=allLevels();
   // 折叠时最多只留 2 首已拥有的歌：当前选中的优先，再补第一首；展开时显示全部
   let shown;
   if(expanded){
-    shown=LEVELS;
+    shown=all;
   }else{
-    const ownedList=LEVELS.filter(lv=>store.owned.includes(lv.id));
+    const ownedList=all.filter(lv=>store.owned.includes(lv.id));
     const picked=[];
     const sel=ownedList.find(lv=>lv.id===store.selected);
     if(sel)picked.push(sel);
@@ -560,17 +601,29 @@ function renderStart(){
     }
     shown=picked;
   }
+  // 自定义歌排最前面
+  shown=[...shown.filter(lv=>lv.custom),...shown.filter(lv=>!lv.custom)];
   for(const lv of shown){
     const owned=store.owned.includes(lv.id);
     const chip=document.createElement('button');
-    chip.className='chip'+(owned?(store.selected===lv.id?' selected':''):' locked');
+    chip.className='chip'+(owned?(store.selected===lv.id?' selected':''):' locked')+(lv.custom?' custom':'');
     chip.innerHTML=owned
-      ?'♪ '+lv.name+' <small>'+diffTag(lv.stars)+'</small>'
+      ?'♪ '+lv.name+' <small>'+(lv.custom?'✏️':diffTag(lv.stars))+'</small>'+(lv.custom?'<span class="del" title="删除">✕</span>':'')
       :'🔒 '+lv.name+' <small>'+lv.price+'🪙</small>';
-    chip.addEventListener('click',()=>{
+    chip.addEventListener('click',e=>{
+      // 点自定义歌上的 ✕ = 删除
+      if(lv.custom&&e.target.closest('.del')){
+        if(store.selected===lv.id){store.selected='twinkle';}
+        store.custom=store.custom.filter(c=>c.id!==lv.id);
+        store.owned=store.owned.filter(id=>id!==lv.id);
+        saveStore();renderStart();
+        toast('已删除「'+lv.name+'」');
+        return;
+      }
       if(owned){store.selected=lv.id;saveStore();renderStart();}
       else{openShop();}
     });
+    if(lv.custom)chip.title='点击使用，点右上角 ✕ 删除';
     el.chipList.appendChild(chip);
   }
   // 展开/收起按钮
@@ -580,12 +633,84 @@ function renderStart(){
   toggle.setAttribute('aria-expanded',expanded?'true':'false');
   toggle.innerHTML=expanded
     ?'▲ 收起列表'
-    :'▾ 展开全部 '+LEVELS.length+' 首 <small>另有 '+(LEVELS.length-shown.length)+' 首</small>';
+    :'▾ 展开全部 '+all.length+' 首 <small>另有 '+(all.length-shown.length)+' 首</small>';
   toggle.addEventListener('click',()=>{
     store.expanded=!expanded;saveStore();renderStart();
   });
   el.chipList.appendChild(toggle);
 }
+
+/* ---------------- 自定义歌曲：简谱 → 音名 ---------------- */
+// 简谱记法：1-7 = do re mi fa sol la si（C 大调），0 = 休止，' 高八度，, 低八度，- = 延长上一音（这里当休止处理）
+const JIANPU_PC={1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+const JIANPU_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function parseJianpu(text){
+  // 分隔符：空白、中文逗号/顿号；英文逗号留给低音标记（如 5,）
+  const tokens=text.trim().split(/[\s，、]+/).filter(Boolean);
+  if(!tokens.length)return {ok:false,err:'请输入旋律'};
+  if(tokens.length<4)return {ok:false,err:'旋律太短了，至少要 4 个音'};
+  if(tokens.length>120)return {ok:false,err:'旋律太长了，最多 120 个音'};
+  const melody=[];
+  for(const t of tokens){
+    if(t==='0'||t==='-'){melody.push(null);continue;} // 休止
+    const m=t.match(/^([1-7])('+)?(,+)?$/);
+    if(!m)return {ok:false,err:"看不懂「"+t+"」，请用 1-7 数字，高音加 '，低音加 ,"};
+    const base=JIANPU_PC[+m[1]];
+    let oct=4;
+    if(m[2])oct+=m[2].length;   // ' 数量 = 升几个八度
+    if(m[3])oct-=m[3].length;   // , 数量 = 降几个八度
+    melody.push(JIANPU_NAMES[base]+oct);
+  }
+  return {ok:true,melody};
+}
+const CUSTOM_PRESETS=[
+  {name:'小星星',notes:"1 1 5 5 6 6 5 - 4 4 3 3 2 2 1 -"},
+  {name:'粉刷匠',notes:"5 3 5 3 5 3 1 - 2 4 3 2 5 - 5 3 5 3 5 3 1 - 2 4 3 2 1 - - -"},
+  {name:'找朋友',notes:"5 6 5 6 5 6 5 - 5 1' 7 6 5 5 3 - 5 5 3 4 5 5 3 - 2 4 3 2 1 - - -"},
+  {name:'世上只有妈妈好',notes:"6 5 3 5 1' 6 - 5 3 5 6 5 3 2 - 3 5 6 5 3 2 1 - 6, 1 2 3 2 1 - - -"},
+];
+function customLevels(){return (store.custom||[]).map(c=>({
+  id:c.id,name:c.name,price:0,stars:3,spawn:1500,life:4000,reward:8,custom:true,melody:c.melody
+}));}
+function allLevels(){return LEVELS.concat(customLevels());}
+function findLevel(id){return allLevels().find(l=>l.id===id)||LEVELS[0];}
+function openCustomEditor(name){
+  el.customName.value=name||'';
+  el.customNotes.value='';
+  el.customErr.textContent='';
+  el.customMask.classList.add('show');
+  setTimeout(()=>el.customNotes.focus(),50);
+}
+function closeCustomEditor(){el.customMask.classList.remove('show');el.customNotes.blur();el.customName.blur();}
+function saveCustomSong(){
+  const name=el.customName.value.trim()||'我的歌';
+  const parsed=parseJianpu(el.customNotes.value);
+  if(!parsed.ok){el.customErr.textContent=parsed.err;return;}
+  // 休止符不参与旋律播放，但保留位置：用 null 过滤掉，游戏里只播有效音
+  const melody=parsed.melody.filter(Boolean);
+  if(!melody.length){el.customErr.textContent='至少要有一个音符';return;}
+  const song={id:'custom_'+Date.now(),name:name,melody:melody};
+  store.custom=(store.custom||[]).concat(song);
+  store.owned.push(song.id);
+  store.selected=song.id;
+  saveStore();
+  closeCustomEditor();
+  renderStart();
+  toast('已添加「'+name+'」，直接开玩！');
+}
+// 预设按钮
+(function buildPresets(){
+  for(const p of CUSTOM_PRESETS){
+    const b=document.createElement('button');
+    b.className='preset';
+    b.textContent=p.name;
+    b.addEventListener('click',()=>{el.customName.value=p.name;el.customNotes.value=p.notes;el.customErr.textContent='';});
+    el.presetBtns.appendChild(b);
+  }
+})();
+$('btnCustomSave').addEventListener('click',saveCustomSong);
+$('btnCustomClose').addEventListener('click',closeCustomEditor);
+el.customMask.addEventListener('click',e=>{if(e.target===el.customMask)closeCustomEditor();});
 
 /* ---------------- 搜索歌曲 ---------------- */
 function openSearch(){
@@ -600,10 +725,14 @@ function closeSearch(){
 }
 function renderSearch(q){
   const kw=q.trim().toLowerCase();
-  const hits=LEVELS.filter(lv=>!kw||lv.name.toLowerCase().includes(kw));
+  const all=allLevels();
+  const hits=all.filter(lv=>!kw||lv.name.toLowerCase().includes(kw));
   el.searchResults.innerHTML='';
   if(!hits.length){
-    el.searchResults.innerHTML='<div class="search-empty">没有找到「'+q.trim()+'」这首歌<br><small>换个关键词试试？</small></div>';
+    const box=document.createElement('div');
+    box.innerHTML='<div class="search-empty">没有找到「'+q.trim()+'」这首歌</div>';
+    box.appendChild(makeAddButton(q.trim()));
+    el.searchResults.appendChild(box);
     return;
   }
   for(const lv of hits){
@@ -611,7 +740,7 @@ function renderSearch(q){
     const selected=owned&&store.selected===lv.id;
     const b=document.createElement('button');
     b.className='search-item'+(owned?(selected?' selected':''):' locked');
-    b.innerHTML='<span>♪ '+lv.name+' <small>'+diffTag(lv.stars)+'</small></span>'
+    b.innerHTML='<span>♪ '+lv.name+' <small>'+(lv.custom?'✏️ 自定义':diffTag(lv.stars))+'</small></span>'
       +'<small>'+(owned?(selected?'使用中':'点击使用'):('🔒 '+lv.price+'🪙 可兑换'))+'</small>';
     if(owned){
       b.addEventListener('click',()=>{
@@ -624,6 +753,15 @@ function renderSearch(q){
     }
     el.searchResults.appendChild(b);
   }
+  // 底部常驻：添加自定义歌曲
+  el.searchResults.appendChild(makeAddButton(kw||''));
+}
+function makeAddButton(name){
+  const b=document.createElement('button');
+  b.className='search-add';
+  b.textContent=name?'✏️ 没找到？把「'+name+'」添加为自定义歌曲':'✏️ 添加一首自己的歌';
+  b.addEventListener('click',()=>{closeSearch();openCustomEditor(name);});
+  return b;
 }
 el.searchInput.addEventListener('input',()=>renderSearch(el.searchInput.value));
 el.searchInput.addEventListener('keydown',e=>{
@@ -678,7 +816,7 @@ let game=null;
 function startGame(){
   if(game&&!game.over)return; // 防止连点造成双开
   ensureAudio();
-  const level=LEVELS.find(l=>l.id===store.selected)||LEVELS[0];
+  const level=findLevel(store.selected);
   game={level:level,score:0,melodyIdx:0,over:false,endAt:Date.now()+GAME_MS,
         spawnTimer:null,tickTimer:null,bgmTimer:null,bgmIdx:0,bgmNext:0,pausedRemaining:null};
   el.hudScore.textContent='0';
