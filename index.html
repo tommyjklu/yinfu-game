@@ -322,7 +322,7 @@
 </div>
 
 <div id="toast" class="wobbly"></div>
-<span id="ver" title="版本号">v1.6</span>
+<span id="ver" title="版本号">v1.7</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -545,8 +545,21 @@ function renderStart(){
   el.coins.textContent=store.coins;
   el.chipList.innerHTML='';
   const expanded=!!store.expanded;
-  // 折叠时只显示已拥有的歌；展开时显示全部
-  const shown=expanded?LEVELS:LEVELS.filter(lv=>store.owned.includes(lv.id));
+  // 折叠时最多只留 2 首已拥有的歌：当前选中的优先，再补第一首；展开时显示全部
+  let shown;
+  if(expanded){
+    shown=LEVELS;
+  }else{
+    const ownedList=LEVELS.filter(lv=>store.owned.includes(lv.id));
+    const picked=[];
+    const sel=ownedList.find(lv=>lv.id===store.selected);
+    if(sel)picked.push(sel);
+    for(const lv of ownedList){
+      if(picked.length>=2)break;
+      if(!picked.includes(lv))picked.push(lv);
+    }
+    shown=picked;
+  }
   for(const lv of shown){
     const owned=store.owned.includes(lv.id);
     const chip=document.createElement('button');
@@ -567,7 +580,7 @@ function renderStart(){
   toggle.setAttribute('aria-expanded',expanded?'true':'false');
   toggle.innerHTML=expanded
     ?'▲ 收起列表'
-    :'▾ 展开全部 '+LEVELS.length+' 首 <small>还有 '+(LEVELS.length-shown.length)+' 首可兑换</small>';
+    :'▾ 展开全部 '+LEVELS.length+' 首 <small>另有 '+(LEVELS.length-shown.length)+' 首</small>';
   toggle.addEventListener('click',()=>{
     store.expanded=!expanded;saveStore();renderStart();
   });
