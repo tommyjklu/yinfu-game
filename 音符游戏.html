@@ -320,7 +320,7 @@
 </div>
 
 <div id="toast" class="wobbly"></div>
-<span id="ver" title="版本号">v1.4</span>
+<span id="ver" title="版本号">v1.5</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -369,7 +369,46 @@ const LEVELS=[
            'A4','B4','C5','A4','C5','A4','C5',
            'B4','C5','D5','B4','D5','B4','D5',
            'C5','B4','A4','G4','F4','E4','D4','C4']},
+  {id:'edelweiss',name:'雪绒花',price:50,stars:11,spawn:550,life:2000,reward:50,
+   melody:['E4','G4','D5','C5','G4','F4','E4','F4','G4','E4','G4','D5','C5','G4','F4',
+           'E4','D4','C4','E4','G4','F4','E4','D4','C4','D4','E4','F4','G4','E4','C4']},
+  {id:'farewell',name:'送别',price:55,stars:12,spawn:520,life:1900,reward:55,
+   melody:['G4','E4','G4','E4','D4','D4','C4','D4','E4','G4','A4','G4','E4','D4','C4',
+           'G4','E4','G4','E4','D4','D4','C4','D4','E4','F4','E4','D4','C4']},
+  {id:'newyear',name:'新年好',price:60,stars:13,spawn:500,life:1800,reward:60,
+   melody:['C4','C4','D4','E4','C4','C4','D4','E4','C4','C4','D4','E4','F4','E4','D4','C4',
+           'D4','E4','C4','D4','E4','C4','C4','D4','E4','F4','E4','D4','C4']},
+  {id:'spring',name:'春天在哪里',price:65,stars:14,spawn:480,life:1700,reward:65,
+   melody:['G4','E4','E4','F4','D4','D4','C4','D4','E4','F4','G4','G4','G4',
+           'G4','E4','E4','F4','D4','D4','C4','E4','G4','G4','C4',
+           'G4','G4','A4','G4','E4','G4','A4','G4','E4','G4','A4','G4','F4','E4','D4','C4']},
+  {id:'duck',name:'数鸭子',price:70,stars:14,life:1700,spawn:480,reward:70,
+   melody:['C4','C4','D4','E4','C4','C4','D4','E4','C4','D4','E4','F4','G4','G4',
+           'A4','G4','F4','E4','D4','C4','D4','E4','C4','D4','E4','C4','D4','C4']},
+  {id:'oldmac',name:'王老先生有块地',price:75,stars:15,spawn:460,life:1600,reward:75,
+   melody:['C4','C4','C4','G4','A4','A4','G4','E4','E4','D4','D4','C4',
+           'G4','G4','C4','C4','C4','G4','A4','A4','G4','E4','E4','D4','D4','C4',
+           'G4','G4','C4','C4','C4','C4','C4','G4','A4','A4','G4','E4','E4','D4','D4','C4']},
+  {id:'cuckoo',name:'布谷鸟',price:80,stars:16,spawn:440,life:1500,reward:80,
+   melody:['C4','D4','E4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4',
+           'G4','A4','G4','F4','E4','C4','G4','A4','G4','F4','E4','C4']},
+  {id:'twinkle_var',name:'小星星变奏曲',price:85,stars:17,spawn:420,life:1500,reward:85,
+   melody:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4',
+           'C5','C5','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C5',
+           'C5','C5','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C5']},
+  {id:'canon',name:'卡农',price:90,stars:18,spawn:400,life:1400,reward:90,
+   melody:['F#4','G4','A4','B4','C#5','D5','E5','F#5',
+           'F#5','E5','D5','C#5','B4','A4','G4','F#4',
+           'F#4','G4','A4','B4','C#5','D5','E5','F#5',
+           'G4','A4','B4','C#5','D5','E5','F#5','G5']},
+  {id:'fur_elise',name:'致爱丽丝',price:120,stars:20,spawn:320,life:1200,reward:120,
+   melody:['E5','D#5','E5','D#5','E5','B4','D5','C5','A4',
+           'C4','E4','A4','B4','E4','G#4','B4','C5','E4',
+           'E5','D#5','E5','D#5','E5','B4','D5','C5','A4',
+           'C4','E4','A4','B4','E4','C5','B4','A4']},
 ];
+// 难度标签：≤5 星画星星，更多用 Lv 数字（星星太多会折行）
+function diffTag(st){return st<=5?'★'.repeat(st):'Lv.'+st;}
 const NOTE_COLORS=['#ff8a8a','#8ab6ff','#8fd694','#ffd97a','#c9a0ff','#ffa8c9'];
 const NOTE_SVG='<svg viewBox="0 0 44 52" aria-hidden="true"><ellipse cx="14" cy="42" rx="10" ry="7.5" fill="currentColor" transform="rotate(-18 14 42)"/><rect x="22" y="6" width="4" height="37" rx="2" fill="currentColor"/><path d="M26 6 C33 9 37 15 36 24 C35 17 31 13 26 12 Z" fill="currentColor"/></svg>';
 const GOAL=100, GAME_MS=180000, MAX_NOTES=12;
@@ -443,16 +482,36 @@ function playMelodyNote(){
 
 /* ---------------- 背景伴奏：低音+和弦"咚-哒"，跟随谱子自动配和弦 ---------------- */
 let muted=!!store.muted;
-const BPM={twinkle:104,tiger:116,bee:110,ode:108,birthday:104,mary:112,boat:116,bridge:112,jingle:124,doremi:116};
-const CHORDS={C:['C3','E3','G3'],F:['F3','A3','C4'],G:['G3','B3','D4']};
-const BASS={C:'C2',F:'F2',G:'G2'};
-function chordOf(note){
-  const m=note.match(/^([A-G])(#?)/);
-  if(!m)return 'C';
-  const pc=m[1]+(m[2]||'');
-  if(pc==='F'||pc==='A'||pc==='A#')return 'F';
-  if(pc==='D'||pc==='B')return 'G';
-  return 'C';
+const BPM={twinkle:104,tiger:116,bee:110,ode:108,birthday:104,mary:112,boat:116,bridge:112,jingle:124,doremi:116,
+  edelweiss:96,farewell:88,newyear:108,spring:120,duck:112,oldmac:120,cuckoo:112,twinkle_var:104,canon:100,fur_elise:120};
+/* 和弦：按"音级"定义，再用曲子的调移调。C 大调用 0 级移位，D 大调移 +2，A 小调用小调级表 */
+const PC={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const MAJOR_SCALE=[0,2,4,5,7,9,11];          // 大调音阶
+const MAJOR_CHORDS={0:[0,4,7],5:[5,9,0],7:[7,11,2]};   // 大调 I / IV / V
+const MINOR_CHORDS={0:[0,3,7],5:[5,8,0],7:[7,10,2]};   // 小调 i / iv / v（小调）
+// 每首曲子的调性：key = 主音音级，minor = 是否小调
+const KEYS={canon:{key:2,minor:false},fur_elise:{key:9,minor:true}};
+function pcOf(note){
+  const m=note.match(/^([A-G])(#?)(\d)$/);
+  if(!m)return null;
+  return {pc:PC[m[1]+m[2]]%12,oct:parseInt(m[3],10)};
+}
+function chordOf(note,level){
+  const k=KEYS[level.id]||{key:0,minor:false};
+  const p=pcOf(note);
+  if(!p)return {root:0,tones:[0,4,7]};
+  const scale=k.minor?[0,2,3,5,7,8,10]:MAJOR_SCALE;
+  const table=k.minor?MINOR_CHORDS:MAJOR_CHORDS;
+  const rel=((p.pc-k.key)%12+12)%12;            // 相对主音的音级
+  const deg=scale.indexOf(rel);
+  let root=0;
+  if(deg===5)root=5;else if(deg===2||deg===7)root=7;else root=0;  // II/V 归 V 级，VI 归 I 级，IV 归 IV
+  const tones=table[root].map(t=>((t+k.key)%12+12)%12);
+  return {root:(root+k.key)%12,tones};
+}
+function freqOfPc(pc,oct){
+  const names=Object.keys(PC).find(n=>PC[n]===pc);
+  return noteFreq(names+oct);
 }
 function scheduleBgm(){
   if(!game||game.over||game.pausedRemaining!=null||!actx)return;
@@ -461,11 +520,11 @@ function scheduleBgm(){
   while(game.bgmNext<actx.currentTime+0.35){
     const t=game.bgmNext-actx.currentTime;
     const note=level.melody[game.bgmIdx%level.melody.length];
-    const chord=chordOf(note);
+    const chord=chordOf(note,level);
     if(game.bgmIdx%2===0){
-      playTone(noteFreq(BASS[chord]),beat*0.85,'sine',0.11,t);      // 咚：低音
+      playTone(freqOfPc(chord.root,2),beat*0.85,'sine',0.11,t);      // 咚：根音低音
     }else{
-      CHORDS[chord].forEach(n=>playTone(noteFreq(n),beat*0.7,'triangle',0.035,t)); // 哒：和弦
+      chord.tones.forEach(pc=>playTone(freqOfPc(pc,3),beat*0.7,'triangle',0.035,t)); // 哒：和弦
     }
     game.bgmIdx++;
     game.bgmNext+=beat;
@@ -488,7 +547,7 @@ function renderStart(){
     const chip=document.createElement('button');
     chip.className='chip'+(owned?(store.selected===lv.id?' selected':''):' locked');
     chip.innerHTML=owned
-      ?'♪ '+lv.name+' <small>'+'★'.repeat(lv.stars)+'</small>'
+      ?'♪ '+lv.name+' <small>'+diffTag(lv.stars)+'</small>'
       :'🔒 '+lv.name+' <small>'+lv.price+'🪙</small>';
     chip.addEventListener('click',()=>{
       if(owned){store.selected=lv.id;saveStore();renderStart();}
@@ -522,7 +581,7 @@ function renderSearch(q){
     const selected=owned&&store.selected===lv.id;
     const b=document.createElement('button');
     b.className='search-item'+(owned?(selected?' selected':''):' locked');
-    b.innerHTML='<span>♪ '+lv.name+' <small>'+'★'.repeat(lv.stars)+'</small></span>'
+    b.innerHTML='<span>♪ '+lv.name+' <small>'+diffTag(lv.stars)+'</small></span>'
       +'<small>'+(owned?(selected?'使用中':'点击使用'):('🔒 '+lv.price+'🪙 可兑换'))+'</small>';
     if(owned){
       b.addEventListener('click',()=>{
@@ -557,7 +616,7 @@ function renderShop(){
     const owned=store.owned.includes(lv.id);
     const card=document.createElement('div');
     card.className='shop-card wobbly';
-    card.innerHTML='<div><div class="shop-name">♪ '+lv.name+' <small>'+'★'.repeat(lv.stars)+'</small></div>'
+    card.innerHTML='<div><div class="shop-name">♪ '+lv.name+' <small>'+diffTag(lv.stars)+'</small></div>'
       +'<div class="shop-meta">音符每 '+(lv.spawn/1000)+' 秒出现 1 个 · 停留 '+(lv.life/1000)+' 秒 · 胜利 +'+lv.reward+' 金币</div></div>';
     const b=document.createElement('button');
     b.className='btn btn-small';
