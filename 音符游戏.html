@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="3分钟点够100分！蜡笔画的儿童音乐点击游戏。">
+<meta name="description" content="音符落到琴键上就点它，跟着节奏弹出整首歌！蜡笔画的儿童音乐节奏游戏。">
 <meta property="og:title" content="音符游戏">
-<meta property="og:description" content="3分钟点够100分！一起来点音符吧～">
+<meta property="og:description" content="音符落到琴键上就点它，跟着节奏弹出整首歌！20 首儿歌 + 钢琴 / 吉他～">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>音符游戏｜3分钟挑战100分</title>
+<title>音符游戏｜跟着节奏弹出整首歌</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -40,7 +40,6 @@
     50%{transform:translateY(-12px) rotate(8deg)}
     100%{transform:translateY(12px) rotate(-8deg)}
   }
-  /* 顶部/底部的手绘波浪线 */
   #bgDeco .wave{position:absolute;left:0;right:0;height:38px;opacity:.35}
   #bgDeco .wave.top{top:6px}
   #bgDeco .wave.bottom{bottom:6px;transform:scaleY(-1)}
@@ -83,14 +82,24 @@
   .btn.owned{background:#d8ead0}
   .btn-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 
-  /* 谱子选择 chips */
+  /* 乐器选择 + 谱子 chips */
+  .inst-picker{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:460px}
+  .inst-btn{
+    font-family:inherit;font-size:15px;padding:7px 13px;cursor:pointer;color:#5a4a42;background:#fff;
+    border:3px solid #5a4a42;border-radius:225px 15px 255px 15px/15px 255px 15px 225px;
+  }
+  .inst-btn.sel{background:#ffd97a;transform:rotate(-1.5deg)}
+  .inst-btn[disabled]{background:#e8e0d3;color:#a3968a;border-style:dashed;cursor:default}
+  .easy-toggle{font-size:13px;padding:6px 10px;border-width:2px}
+  .easy-toggle.on{background:#e2f4e4}
+
   .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:460px}
-  /* 矮屏（旧款小手机 / 横屏）：谱子列表内部滚动，保证按钮始终可见可点 */
   @media (max-height:700px){
-    #screen-start{gap:10px}
-    .chips{max-height:44vh;overflow-y:auto;padding:4px 2px;-webkit-overflow-scrolling:touch}
+    #screen-start{gap:8px}
+    .chips{max-height:38vh;overflow-y:auto;padding:4px 2px;-webkit-overflow-scrolling:touch}
     .title{font-size:clamp(36px,9vw,48px)}
     .subtitle{font-size:14px}
+    .inst-btn{font-size:13px;padding:5px 10px}
   }
   .chip{
     font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;color:#5a4a42;
@@ -105,51 +114,85 @@
     #screen-start .btn{font-size:16px;padding:10px 8px}
     #screen-start .btn-big{font-size:17px;padding:10px 10px}
     .search-input{font-size:16px}
+    .inst-btn{font-size:13px;padding:5px 9px}
   }
   .chip.selected{background:#ffd97a;transform:rotate(-1.5deg)}
   .chip.locked{background:#e8e0d3;color:#a3968a;border-style:dashed}
-  /* 展开/收起：独占一行，虚线边框 + 淡底色，和谱子区分开 */
   .chip.toggle{flex:1 0 100%;background:#fffaf0;color:#8a7668;border-style:dashed;font-size:15px;padding:9px 14px}
   .chip .del{margin-left:8px;color:#e05656;font-weight:bold;padding:0 2px}
 
-  /* 游戏界面 */
-  #screen-game{justify-content:flex-start;gap:12px;padding-top:14px;
-    padding-top:calc(14px + env(safe-area-inset-top,0px));
-    padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
-  .hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;max-width:560px}
-  .hud-box{padding:8px 16px;font-size:18px;font-weight:bold;background:#fff}
+  /* ---------- 游戏界面 v2：HUD / 简谱条 / 下落区 / 乐器 ---------- */
+  #screen-game{justify-content:flex-start;gap:8px;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  #screen-game .hud{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;width:100%;max-width:560px}
+  .hud-box{padding:8px 16px;font-size:18px;font-weight:bold;background:#fff;white-space:nowrap}
   .hud-score{color:#e0777a}
   .hud-time.low{color:#e05656;animation:pulse .8s infinite}
   @keyframes pulse{50%{transform:scale(1.12)}}
+  #hudMode{display:none;background:#e2f4e4}
+  body[data-mode="demo"] #hudScoreBox,body[data-mode="practice"] #hudScoreBox,
+  body[data-mode="demo"] #hudTime,body[data-mode="practice"] #hudTime{display:none}
+  body[data-mode="demo"] #hudMode,body[data-mode="practice"] #hudMode{display:block}
+  .song-info{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:560px;padding:4px 14px;font-size:15px;font-weight:bold;background:#fff;white-space:nowrap}
+  .combo{color:#e0777a;font-size:14px}
+  #scoreStrip{position:relative;width:100%;max-width:560px;height:46px;overflow:hidden;background:rgba(255,255,255,.72)}
+  #scoreInner{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:5px;padding:0 50%;white-space:nowrap;will-change:transform}
+  .jp{position:relative;display:inline-flex;align-items:baseline;font-size:20px;font-weight:bold;color:#5a4a42;opacity:.42;transition:opacity .1s}
+  .jp .u{position:relative;top:1px}
+  .jp .u.u1{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+  .jp .u.u2{text-decoration:underline double;text-decoration-thickness:2px;text-underline-offset:2px}
+  .jp .acc{font-size:.6em}
+  .jp .dash{margin-left:1px}
+  .jp .dot{font-style:normal;font-size:.7em;margin-left:1px}
+  .jp .tri{font-size:.55em}
+  .jp.cur{opacity:1;transform:scale(1.5);color:var(--c)}
+  .jp.past{opacity:.2}
+  .jp.bar{opacity:.35;font-weight:normal;padding:0 4px}
   #playArea{
-    position:relative;width:100%;max-width:560px;flex:1;min-height:300px;
-    background:
-      repeating-linear-gradient(to bottom,transparent 0,transparent 25px,rgba(138,182,255,.18) 25px,rgba(138,182,255,.18) 27px),
-      rgba(255,255,255,.55);overflow:hidden;touch-action:none;
+    position:relative;width:100%;max-width:560px;flex:1;min-height:220px;overflow:hidden;touch-action:none;
+    background:linear-gradient(to top,rgba(255,217,122,.4),rgba(255,255,255,0) 55%),rgba(255,255,255,.6);
   }
-
-  .note{
-    position:absolute;width:64px;height:64px;display:flex;align-items:center;justify-content:center;
-    cursor:pointer;color:var(--c);transform:rotate(var(--rot));
+  #lanes{position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(to right,transparent 0 calc(var(--lw,40px) - 1px),rgba(90,74,66,.14) calc(var(--lw,40px) - 1px) var(--lw,40px))}
+  #hitLine{position:absolute;left:0;right:0;bottom:0;height:5px;background:#5a4a42;opacity:.55;border-radius:5px;pointer-events:none}
+  .fnote{
+    position:absolute;left:0;top:0;border-radius:50%;background:var(--c);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:var(--fs,22px);line-height:1;
+    box-shadow:0 3px 0 rgba(90,74,66,.28);border:2px solid #fff;will-change:transform;pointer-events:none;
   }
-  .note svg{width:100%;height:100%;filter:url(#crayon)}
-  .pop-in{animation:popIn .3s ease-out}
-  @keyframes popIn{from{transform:scale(0) rotate(var(--rot))}to{transform:scale(1) rotate(var(--rot))}}
-  .warn{animation:wob .5s ease-in-out infinite alternate}
-  @keyframes wob{
-    from{transform:rotate(var(--rot)) scale(1);opacity:1}
-    to{transform:rotate(calc(var(--rot) + 8deg)) scale(1.12);opacity:.55}
+  .fnote.hit{animation:fnHit .32s ease-out forwards}
+  .fnote.miss{animation:fnMiss .42s ease-in forwards}
+  @keyframes fnHit{from{transform:var(--tf) scale(1);opacity:1}to{transform:var(--tf) scale(1.8);opacity:0}}
+  @keyframes fnMiss{from{transform:var(--tf) scale(1);opacity:.9}to{transform:var(--tf) scale(.6);opacity:0}}
+  .judge{
+    position:absolute;font-weight:bold;font-size:16px;color:#e0777a;pointer-events:none;white-space:nowrap;
+    translate:-50% 0;animation:jUp .6s ease-out forwards;z-index:3;
   }
-  .burst{animation:burst .35s ease-out forwards;pointer-events:none}
-  @keyframes burst{to{transform:scale(1.6) rotate(var(--rot));opacity:0}}
-  .gone{animation:gone .25s ease-in forwards;pointer-events:none}
-  @keyframes gone{to{transform:scale(.3);opacity:0}}
-
+  .judge.pf{color:#7bc47f}
+  @keyframes jUp{from{opacity:1;translate:-50% 0}to{opacity:0;translate:-50% -34px}}
   .score-pop{
-    position:absolute;font-size:20px;font-weight:bold;color:#e0777a;
-    pointer-events:none;animation:floatUp .7s ease-out forwards;
+    position:absolute;font-size:20px;font-weight:bold;color:#e0777a;pointer-events:none;
+    translate:-50% 0;animation:floatUp .7s ease-out forwards;z-index:3;
   }
-  @keyframes floatUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-46px);opacity:0}}
+  @keyframes floatUp{from{translate:-50% 0;opacity:1}to{translate:-50% -46px;opacity:0}}
+  #instStrip{position:relative;width:100%;max-width:560px;height:74px;flex:none;overflow:hidden;touch-action:none}
+  #instStrip .key{
+    position:absolute;top:0;bottom:0;background:#fffdf7;border:2px solid #5a4a42;border-radius:0 0 10px 10px;
+    box-shadow:inset 0 -8px 0 rgba(0,0,0,.05);cursor:pointer;
+  }
+  #instStrip .key.black{background:#5a4a42;height:58%;border-radius:0 0 6px 6px;box-shadow:none;z-index:2}
+  #instStrip .key.lit{background:#ffd97a}
+  #instStrip .key.black.lit{background:#e0a800}
+  #instStrip .key .lbl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;font-weight:bold;color:#93826f}
+  #instStrip .key.black .lbl{color:#fff;bottom:5px;font-size:11px}
+  #instStrip.guitar{background:repeating-linear-gradient(to bottom,transparent 0 11px,#c9a46a 11px 12px,transparent 12px 24px),#f6e3bf}
+  #instStrip .dot{
+    position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;
+    border:2px solid #5a4a42;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:9px;line-height:1.15;font-weight:bold;color:#5a4a42;cursor:pointer;
+  }
+  #instStrip .dot.lit{background:#ffd97a}
 
   /* 胜利 / 失败 */
   .great{
@@ -183,7 +226,9 @@
     opacity:0;padding:10px 22px;background:#fff;font-size:16px;font-weight:bold;
     transition:all .25s;pointer-events:none;z-index:99;
   }
-  /* 搜索面板 */
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 搜索面板 / 编辑器 */
   .search-mask{
     position:fixed;inset:0;background:rgba(255,249,239,.94);display:none;
     align-items:center;justify-content:center;padding:18px;z-index:80;
@@ -211,10 +256,11 @@
     color:#5a4a42;text-align:center;background:#e2f4e4;border:3px dashed #6ab86f;
     border-radius:225px 15px 255px 15px/15px 255px 15px 225px;
   }
-  /* 自定义歌曲编辑器 */
   .custom-title{font-size:20px;font-weight:bold;text-align:center}
   .custom-help{font-size:13.5px;color:#8a7668;line-height:1.6}
   .custom-help b{color:#e0777a}
+  .custom-row{display:flex;gap:8px;align-items:center}
+  .custom-row label{font-size:14px;color:#8a7668;white-space:nowrap;font-weight:bold}
   .custom-notes{
     width:100%;font-family:inherit;font-size:17px;padding:10px 14px;color:#5a4a42;resize:vertical;
     background:#fff9ef;outline:none;line-height:1.6;
@@ -226,17 +272,15 @@
     background:#fff;border:2px solid #5a4a42;border-radius:12px 4px 12px 4px/4px 12px 4px 12px;
   }
   .custom-err{font-size:14px;color:#e05656;font-weight:bold;min-height:20px;text-align:center}
-  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   @media (max-width:480px){
     .hud-box{font-size:15px;padding:6px 10px}
-    .hud{gap:6px}
     .hud .btn-small{padding:6px 12px;font-size:15px}
     .btn-big{font-size:22px;padding:13px 30px}
     .btn{font-size:19px;padding:12px 26px}
-    /* 手机窄屏：HUD 隐藏谱子名（开局前已选好），保证分数/时间/按钮一行排开 */
-    #hudSong{display:none}
-    /* 主界面三个按钮：开始游戏占满一行，搜歌/兑换第二行 */
+    .song-info{font-size:13px;padding:3px 10px}
+    #scoreStrip{height:40px}
+    .jp{font-size:17px}
     #screen-start .btn-row{width:100%;max-width:340px;gap:10px}
     #screen-start .btn-big{flex:1 0 100%}
     #screen-start .btn{flex:1;font-size:17px;padding:11px 10px}
@@ -244,6 +288,7 @@
   @media (max-width:360px){
     .hud-box{font-size:13px;padding:5px 7px}
     .hud .btn-small{padding:5px 9px;font-size:13px}
+    .song-info{font-size:12px}
   }
 </style>
 </head>
@@ -273,12 +318,17 @@
 <div id="screen-start" class="screen active">
   <div class="coins wobbly">🪙 <span id="coinCount">0</span> 金币</div>
   <h1 class="title">音符游戏</h1>
-  <p class="subtitle">点音符得分 · 3分钟拿够100分就赢啦！</p>
+  <p class="subtitle">音符落到琴键上就点它，跟着节奏弹出整首歌！</p>
+  <div id="instPicker" class="inst-picker"></div>
   <div id="chipList" class="chips"></div>
   <div class="btn-row">
     <button id="btnStart" class="btn btn-big">开始游戏</button>
     <button id="btnShop" class="btn btn-pink">兑换谱子</button>
     <button id="btnSearch" class="btn btn-green">🔍 搜歌</button>
+  </div>
+  <div class="btn-row">
+    <button id="btnDemo" class="btn btn-blue">🎧 听演示</button>
+    <button id="btnPractice" class="btn btn-green">🎹 跟弹</button>
   </div>
 </div>
 
@@ -297,8 +347,9 @@
 <div id="customMask" class="search-mask">
   <div class="search-panel wobbly">
     <div class="custom-title">✏️ 添加自定义歌曲</div>
-    <input id="customName" class="search-input wobbly" type="text" placeholder="歌名，比如：我的歌" maxlength="12" autocomplete="off">
-    <div class="custom-help">用简谱输入旋律，空格分开。1-7 是 do re mi fa sol la si，0 是休止，高音加 <b>'</b>（如 1'），低音加 <b>,</b>（如 5,）</div>
+    <div class="custom-row"><input id="customName" class="search-input wobbly" type="text" placeholder="歌名，比如：我的歌" maxlength="12" autocomplete="off"></div>
+    <div class="custom-row"><label>速度 BPM</label><input id="customBpm" class="search-input wobbly" type="number" min="40" max="240" step="1" value="100"><label>个音/分钟</label></div>
+    <div class="custom-help">用简谱输入旋律，空格分开。1-7 是 do re mi fa sol la si，每个音 1 拍；<b>-</b> 把前一个音延长 1 拍，<b>0</b> 休止 1 拍；高音加 <b>'</b>（如 1'），低音加 <b>,</b>（如 5,）</div>
     <textarea id="customNotes" class="custom-notes wobbly" rows="4" placeholder="例如：1 1 5 5 6 6 5 -" spellcheck="false"></textarea>
     <div class="custom-presets"><small>试试示例：</small><span id="presetBtns"></span></div>
     <div id="customErr" class="custom-err"></div>
@@ -312,13 +363,16 @@
 <!-- 游戏界面 -->
 <div id="screen-game" class="screen">
   <div class="hud">
-    <div class="hud-box wobbly">分数 <span id="hudScore" class="hud-score">0</span>/100</div>
+    <div id="hudScoreBox" class="hud-box wobbly">分数 <span id="hudScore" class="hud-score">0</span>/100</div>
     <div id="hudTime" class="hud-box wobbly hud-time">⏰ 3:00</div>
-    <div id="hudSong" class="hud-box wobbly">♪ 小星星</div>
+    <div id="hudMode" class="hud-box wobbly">🎧 演示中</div>
     <button id="btnMute" class="btn btn-small" title="音乐开关">🔊</button>
     <button id="btnQuit" class="btn btn-small" title="回到主界面">✕</button>
   </div>
-  <div id="playArea" class="wobbly"></div>
+  <div class="song-info wobbly"><span id="songInfoText"></span><span id="hudCombo" class="combo"></span></div>
+  <div id="scoreStrip" class="wobbly"><div id="scoreInner"></div></div>
+  <div id="playArea" class="wobbly"><div id="lanes"></div><div id="hitLine"></div></div>
+  <div id="instStrip" class="inst-strip wobbly piano"></div>
 </div>
 
 <!-- 胜利界面 -->
@@ -359,47 +413,68 @@
 </div>
 
 <div id="toast" class="wobbly"></div>
-<span id="ver" title="版本号">v1.8</span>
+<span id="ver" title="版本号">v2.0</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
 
 <script>
 'use strict';
-/* ---------------- 谱子（关卡）数据：越贵越难，胜利奖励金币越多 ---------------- */
+/* ---------------- 小工具 ---------------- */
+// 节奏字符串 → 时值数组：'.5' 八分、'.25' 十六分、'.75' 附点八分、't' 三连音、'1'/'2'/'4' 整拍
+function D(s){return s.trim().split(/\s+/).map(t=>t==='t'?1/3:parseFloat(t));}
+function rep(s,n){let a=[];for(let i=0;i<n;i++)a=a.concat(D(s));return a;}
+const PC={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function noteMidi(n){const m=/^([A-G]#?)(\d)$/.exec(n);return m?(+m[2]+1)*12+PC[m[1]]:60;}
+function midiName(m){return NOTE_NAMES[m%12]+(Math.floor(m/12)-1);}
+function isBlack(m){return [1,3,6,8,10].indexOf(m%12)>=0;}
+function freqOfMidi(m){return 440*Math.pow(2,(m-69)/12);}
+function noteFreq(n){return freqOfMidi(noteMidi(n));}
+
+/* ---------------- 谱子数据：melody 已验证；dur 是每个音的拍数；bpm 速度 ---------------- */
 const LEVELS=[
-  {id:'twinkle',name:'小星星',price:0,stars:1,spawn:2000,life:5000,reward:5,
+  {id:'twinkle',name:'小星星',price:0,stars:1,reward:5,bpm:104,
    melody:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4',
            'G4','G4','F4','F4','E4','E4','D4','G4','G4','F4','F4','E4','E4','D4',
-           'C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4']},
-  {id:'tiger',name:'两只老虎',price:5,stars:2,spawn:1700,life:4500,reward:8,
+           'C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4'],
+   dur:rep('1 1 1 1 1 1 2',6)},
+  {id:'tiger',name:'两只老虎',price:5,stars:2,reward:8,bpm:116,
    melody:['C4','D4','E4','C4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4',
-           'G4','A4','G4','F4','E4','C4','G4','A4','G4','F4','E4','C4','D4','G3','C4','D4','G3','C4']},
-  {id:'bee',name:'小蜜蜂',price:10,stars:3,spawn:1400,life:4000,reward:12,
+           'G4','A4','G4','F4','E4','C4','G4','A4','G4','F4','E4','C4','D4','G3','C4','D4','G3','C4'],
+   dur:D('1 1 1 1 1 1 1 1 1 1 2 1 1 2 .5 .5 .5 .5 1 1 .5 .5 .5 .5 1 1 1 1 2 1 1 2')},
+  {id:'bee',name:'小蜜蜂',price:10,stars:3,reward:12,bpm:110,meter:2,
    melody:['G4','E4','E4','F4','D4','D4','C4','D4','E4','F4','G4','G4','G4',
-           'G4','E4','E4','F4','D4','D4','C4','E4','G4','G4','C4']},
-  {id:'ode',name:'欢乐颂',price:15,stars:4,spawn:1200,life:3500,reward:16,
+           'G4','E4','E4','F4','D4','D4','C4','E4','G4','G4','C4'],
+   dur:D('.5 .5 1 .5 .5 1 .5 .5 .5 .5 .5 .5 1 .5 .5 1 .5 .5 1 .5 .5 .5 .5 2')},
+  {id:'ode',name:'欢乐颂',price:15,stars:4,reward:16,bpm:108,
    melody:['E4','E4','F4','G4','G4','F4','E4','D4','C4','C4','D4','E4','E4','D4','D4',
-           'E4','E4','F4','G4','G4','F4','E4','D4','C4','C4','D4','E4','D4','C4','C4']},
-  {id:'birthday',name:'生日快乐',price:20,stars:5,spawn:1000,life:3000,reward:20,
+           'E4','E4','F4','G4','G4','F4','E4','D4','C4','C4','D4','E4','D4','C4','C4'],
+   dur:rep('1 1 1 1 1 1 1 1 1 1 1 1 1 1 2',2)},
+  {id:'birthday',name:'生日快乐',price:20,stars:5,reward:20,bpm:104,meter:3,
    melody:['C4','C4','D4','C4','F4','E4','C4','C4','D4','C4','G4','F4',
-           'C4','C4','C5','A4','F4','E4','D4','A#4','A#4','A4','F4','G4','F4']},
-  {id:'mary',name:'小羊羔',price:25,stars:6,spawn:900,life:2800,reward:24,
+           'C4','C4','C5','A4','F4','E4','D4','A#4','A#4','A4','F4','G4','F4'],
+   dur:D('.75 .25 1 1 1 2 .75 .25 1 1 1 2 .75 .25 1 1 1 1 1 .75 .25 1 1 1 2')},
+  {id:'mary',name:'小羊羔',price:25,stars:6,reward:24,bpm:112,
    melody:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4',
-           'E4','D4','C4','D4','E4','E4','E4','E4','D4','D4','E4','D4','C4']},
-  {id:'boat',name:'划船歌',price:30,stars:7,spawn:850,life:2600,reward:28,
+           'E4','D4','C4','D4','E4','E4','E4','E4','D4','D4','E4','D4','C4'],
+   dur:D('1 1 1 1 1 1 2 1 1 2 1 1 2 1 1 1 1 1 1 1 1 1 1 1 1 4')},
+  {id:'boat',name:'划船歌',price:30,stars:7,reward:28,bpm:116,
    melody:['C4','C4','C4','D4','E4','E4','D4','E4','F4','G4',
            'C5','C5','C5','G4','G4','G4','E4','E4','E4','C4','C4','C4',
-           'G4','F4','E4','D4','C4']},
-  {id:'bridge',name:'伦敦桥',price:35,stars:8,spawn:800,life:2500,reward:32,
+           'G4','F4','E4','D4','C4'],
+   dur:D('1 1 1 1 2 1 1 1 1 2 1 1 1 1 1 1 1 1 1 1 1 2 1 1 1 1 2')},
+  {id:'bridge',name:'伦敦桥',price:35,stars:8,reward:32,bpm:112,
    melody:['G4','A4','G4','F4','E4','F4','G4','D4','E4','F4','E4','F4','G4',
-           'G4','A4','G4','F4','E4','F4','G4','D4','G4','E4','C4']},
-  {id:'jingle',name:'铃儿响叮当',price:40,stars:9,spawn:700,life:2300,reward:38,
+           'G4','A4','G4','F4','E4','F4','G4','D4','G4','E4','C4'],
+   dur:D('1 1 1 1 1 1 2 1 1 2 1 1 2 1 1 1 1 1 1 2 1 1 2 4')},
+  {id:'jingle',name:'铃儿响叮当',price:40,stars:9,reward:38,bpm:124,
    melody:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4',
            'F4','F4','F4','F4','F4','E4','E4','E4','E4','D4','D4','E4','D4','G4',
            'E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4',
-           'F4','F4','F4','F4','F4','E4','E4','E4','G4','G4','F4','D4','C4']},
-  {id:'doremi',name:'哆来咪',price:45,stars:10,spawn:600,life:2100,reward:45,
+           'F4','F4','F4','F4','F4','E4','E4','G4','G4','F4','D4','C4'],
+   dur:D('1 1 2 1 1 2 1 1 1 1 4 1 1 2 1 1 1 1 1 1 1 1 1 1 2 1 1 2 1 1 2 1 1 1 1 4 1 1 2 1 1 1 1 1 1 1 1 4')},
+  {id:'doremi',name:'哆来咪',price:45,stars:10,reward:45,bpm:116,
    melody:['C4','D4','E4','C4','E4','C4','E4',
            'D4','E4','F4','E4','F4','E4','F4',
            'E4','F4','G4','F4','G4','F4','G4',
@@ -407,61 +482,74 @@ const LEVELS=[
            'G4','A4','B4','G4','B4','G4','B4',
            'A4','B4','C5','A4','C5','A4','C5',
            'B4','C5','D5','B4','D5','B4','D5',
-           'C5','B4','A4','G4','F4','E4','D4','C4']},
-  {id:'edelweiss',name:'雪绒花',price:50,stars:11,spawn:550,life:2000,reward:50,
+           'C5','B4','A4','G4','F4','E4','D4','C4'],
+   dur:rep('1 .5 .5 .5 .5 .5 .5',7).concat(D('.5 .5 .5 .5 .5 .5 1 2'))},
+  {id:'edelweiss',name:'雪绒花',price:50,stars:11,reward:50,bpm:96,meter:3,
    melody:['E4','G4','D5','C5','G4','F4','E4','F4','G4','E4','G4','D5','C5','G4','F4',
-           'E4','D4','C4','E4','G4','F4','E4','D4','C4','D4','E4','F4','G4','E4','C4']},
-  {id:'farewell',name:'送别',price:55,stars:12,spawn:520,life:1900,reward:55,
+           'E4','D4','C4','E4','G4','F4','E4','D4','C4','D4','E4','F4','G4','E4','C4'],
+   dur:rep('1 1 1 1 1 1 1 1 1 2 1 1 1 1 2',2)},
+  {id:'farewell',name:'送别',price:55,stars:12,reward:55,bpm:88,
    melody:['G4','E4','G4','E4','D4','D4','C4','D4','E4','G4','A4','G4','E4','D4','C4',
-           'G4','E4','G4','E4','D4','D4','C4','D4','E4','F4','E4','D4','C4']},
-  {id:'newyear',name:'新年好',price:60,stars:13,spawn:500,life:1800,reward:60,
+           'G4','E4','G4','E4','D4','D4','C4','D4','E4','F4','E4','D4','C4'],
+   dur:rep('1 1 1 1 1 1 1 1 1 1 1 1 1 2',2)},
+  {id:'newyear',name:'新年好',price:60,stars:13,reward:60,bpm:108,
    melody:['C4','C4','D4','E4','C4','C4','D4','E4','C4','C4','D4','E4','F4','E4','D4','C4',
-           'D4','E4','C4','D4','E4','C4','C4','D4','E4','F4','E4','D4','C4']},
-  {id:'spring',name:'春天在哪里',price:65,stars:14,spawn:480,life:1700,reward:65,
+           'D4','E4','C4','D4','E4','C4','C4','D4','E4','F4','E4','D4','C4'],
+   dur:D('1 1 1 1 2 1 1 1 1 2 1 1 1 1 1 1 2 1 1 1 1 1 1 1 1 1 1 1 2')},
+  {id:'spring',name:'春天在哪里',price:65,stars:14,reward:65,bpm:120,
    melody:['G4','E4','E4','F4','D4','D4','C4','D4','E4','F4','G4','G4','G4',
            'G4','E4','E4','F4','D4','D4','C4','E4','G4','G4','C4',
-           'G4','G4','A4','G4','E4','G4','A4','G4','E4','G4','A4','G4','F4','E4','D4','C4']},
-  {id:'duck',name:'数鸭子',price:70,stars:14,life:1700,spawn:480,reward:70,
+           'G4','G4','A4','G4','E4','G4','A4','G4','E4','G4','A4','G4','F4','E4','D4','C4'],
+   dur:D('.5 .5 1 .5 .5 1 .5 .5 .5 .5 .5 .5 1 .5 .5 1 .5 .5 1 .5 .5 .5 .5 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2')},
+  {id:'duck',name:'数鸭子',price:70,stars:14,reward:70,bpm:112,
    melody:['C4','C4','D4','E4','C4','C4','D4','E4','C4','D4','E4','F4','G4','G4',
-           'A4','G4','F4','E4','D4','C4','D4','E4','C4','D4','E4','C4','D4','C4']},
-  {id:'oldmac',name:'王老先生有块地',price:75,stars:15,spawn:460,life:1600,reward:75,
+           'A4','G4','F4','E4','D4','C4','D4','E4','C4','D4','E4','C4','D4','C4'],
+   dur:rep('1 1 1 1 1 1 1 1 1 1 1 1 1 2',2)},
+  {id:'oldmac',name:'王老先生有块地',price:75,stars:15,reward:75,bpm:120,
    melody:['C4','C4','C4','G4','A4','A4','G4','E4','E4','D4','D4','C4',
            'G4','G4','C4','C4','C4','G4','A4','A4','G4','E4','E4','D4','D4','C4',
-           'G4','G4','C4','C4','C4','C4','C4','G4','A4','A4','G4','E4','E4','D4','D4','C4']},
-  {id:'cuckoo',name:'布谷鸟',price:80,stars:16,spawn:440,life:1500,reward:80,
+           'G4','G4','C4','C4','C4','C4','C4','G4','A4','A4','G4','E4','E4','D4','D4','C4'],
+   dur:D('1 1 1 1 1 1 2 1 1 1 1 2 1 1 1 1 2 1 1 1 2 1 1 1 1 2 1 1 1 1 1 1 2 1 1 1 2 1 1 1 1 2')},
+  {id:'cuckoo',name:'布谷鸟',price:80,stars:16,reward:80,bpm:112,
    melody:['C4','D4','E4','C4','D4','E4','C4','E4','F4','G4','E4','F4','G4',
-           'G4','A4','G4','F4','E4','C4','G4','A4','G4','F4','E4','C4']},
-  {id:'twinkle_var',name:'小星星变奏曲',price:85,stars:17,spawn:420,life:1500,reward:85,
+           'G4','A4','G4','F4','E4','C4','G4','A4','G4','F4','E4','C4'],
+   dur:D('1 1 1 1 1 1 1 1 1 1 1 1 2 1 1 1 1 1 1 1 1 1 1 1 2')},
+  {id:'twinkle_var',name:'小星星变奏曲',price:85,stars:17,reward:85,bpm:104,
    melody:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4',
            'C5','C5','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C5',
-           'C5','C5','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C5']},
-  {id:'canon',name:'卡农',price:90,stars:18,spawn:400,life:1400,reward:90,
+           'C5','C5','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C5'],
+   dur:rep('1 1 1 1 1 1 2',6)},
+  {id:'canon',name:'卡农',price:90,stars:18,reward:90,bpm:100,
    melody:['F#4','G4','A4','B4','C#5','D5','E5','F#5',
            'F#5','E5','D5','C#5','B4','A4','G4','F#4',
            'F#4','G4','A4','B4','C#5','D5','E5','F#5',
-           'G4','A4','B4','C#5','D5','E5','F#5','G5']},
-  {id:'fur_elise',name:'致爱丽丝',price:120,stars:20,spawn:320,life:1200,reward:120,
+           'G4','A4','B4','C#5','D5','E5','F#5','G5'],
+   dur:rep('1',32)},
+  {id:'fur_elise',name:'致爱丽丝',price:120,stars:20,reward:120,bpm:120,
    melody:['E5','D#5','E5','D#5','E5','B4','D5','C5','A4',
            'C4','E4','A4','B4','E4','G#4','B4','C5','E4',
            'E5','D#5','E5','D#5','E5','B4','D5','C5','A4',
-           'C4','E4','A4','B4','E4','C5','B4','A4']},
+           'C4','E4','A4','B4','E4','C5','B4','A4'],
+   dur:D('.5 .5 .5 .5 .5 .5 .5 .5 1 .5 .5 .5 1 .5 .5 1 1 1 .5 .5 .5 .5 .5 .5 .5 .5 1 .5 .5 .5 1 .5 .5 1 2')},
 ];
-// 难度标签：≤5 星画星星，更多用 Lv 数字（星星太多会折行）
+// 难度标签：≤5 星画星星，更多用 Lv 数字
 function diffTag(st){return st<=5?'★'.repeat(st):'Lv.'+st;}
-const NOTE_COLORS=['#ff8a8a','#8ab6ff','#8fd694','#ffd97a','#c9a0ff','#ffa8c9'];
-const NOTE_SVG='<svg viewBox="0 0 44 52" aria-hidden="true"><ellipse cx="14" cy="42" rx="10" ry="7.5" fill="currentColor" transform="rotate(-18 14 42)"/><rect x="22" y="6" width="4" height="37" rx="2" fill="currentColor"/><path d="M26 6 C33 9 37 15 36 24 C35 17 31 13 26 12 Z" fill="currentColor"/></svg>';
-const GOAL=100, GAME_MS=180000, MAX_NOTES=12;
+const GOAL=100, GAME_MS=180000;
+const APPROACH=1.8, LEAD=2.0, PERFECT=0.10, GOOD=0.25;   // 提前出现秒数 / 开局准备 / 判定窗
+const DEGREE_COLORS=['#ff8a8a','#ffb36b','#ffd97a','#8fd694','#8ab6ff','#c9a0ff','#ffa8c9']; // do re mi fa sol la si
 
-/* ---------------- 存档（金币 / 已购谱子 / 当前谱子） ---------------- */
+/* ---------------- 存档 ---------------- */
 function loadStore(){
   try{
     const raw=localStorage.getItem('yinFuGameSave');
     if(raw){
       const s=JSON.parse(raw);
-      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',muted:!!s.muted,expanded:!!s.expanded,custom:Array.isArray(s.custom)?s.custom:[]};
+      return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',
+              muted:!!s.muted,expanded:!!s.expanded,custom:Array.isArray(s.custom)?s.custom:[],
+              instrument:(s.instrument==='guitar')?'guitar':'piano',easy:!!s.easy};
     }
   }catch(e){}
-  return {coins:0,owned:['twinkle'],selected:'twinkle',expanded:false,custom:[]};
+  return {coins:0,owned:['twinkle'],selected:'twinkle',expanded:false,custom:[],instrument:'piano',easy:false};
 }
 const store=loadStore();
 function saveStore(){try{localStorage.setItem('yinFuGameSave',JSON.stringify(store));}catch(e){}}
@@ -469,27 +557,29 @@ function saveStore(){try{localStorage.setItem('yinFuGameSave',JSON.stringify(sto
 /* ---------------- DOM ---------------- */
 const $=id=>document.getElementById(id);
 const el={
-  coins:$('coinCount'),chipList:$('chipList'),playArea:$('playArea'),
-  hudScore:$('hudScore'),hudTime:$('hudTime'),hudSong:$('hudSong'),
+  coins:$('coinCount'),chipList:$('chipList'),instPicker:$('instPicker'),playArea:$('playArea'),instStrip:$('instStrip'),
+  hudScore:$('hudScore'),hudTime:$('hudTime'),hudMode:$('hudMode'),songInfoText:$('songInfoText'),hudCombo:$('hudCombo'),
+  scoreStrip:$('scoreStrip'),scoreInner:$('scoreInner'),
   winReward:$('winReward'),winSong:$('winSong'),loseScore:$('loseScore'),
   shopCoins:$('shopCoins'),shopList:$('shopList'),
   toast:$('toast'),pauseMask:$('pauseMask'),confetti:$('winConfetti'),
   searchMask:$('searchMask'),searchInput:$('searchInput'),searchResults:$('searchResults'),
-  customMask:$('customMask'),customName:$('customName'),customNotes:$('customNotes'),
+  customMask:$('customMask'),customName:$('customName'),customNotes:$('customNotes'),customBpm:$('customBpm'),
   customErr:$('customErr'),presetBtns:$('presetBtns'),
 };
-
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
 }
 
-/* ---------------- 音效（Web Audio 合成，无需音频文件） ---------------- */
-let actx=null;
+/* ---------------- 音频 ---------------- */
+let actx=null,muted=!!store.muted;
 function ensureAudio(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
   if(actx&&actx.state==='suspended')actx.resume();
 }
-// 微信内置浏览器提前初始化音频
+function audioNow(){return actx?actx.currentTime:performance.now()/1000;}
+// 游戏主时钟：音频上下文没在跑（比如还没用户手势）就用 performance，否则整局会冻住
+function pickClock(){return (actx&&actx.state==='running')?(()=>actx.currentTime):(()=>performance.now()/1000);}
 function wxAudioInit(){ensureAudio();}
 if(typeof WeixinJSBridge!=="undefined"){wxAudioInit();}
 else{document.addEventListener("WeixinJSBridgeReady",wxAudioInit,false);}
@@ -506,32 +596,55 @@ function playTone(freq,dur,type,vol,when){
   o.connect(g);g.connect(actx.destination);
   o.start(t);o.stop(t+dur+0.05);
 }
-function noteFreq(n){
-  const semis={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-  const m=n.match(/^([A-G])(#?)(\d)$/);
-  if(!m)return 440;
-  const midi=(parseInt(m[3],10)+1)*12+semis[m[1]]+(m[2]?1:0);
-  return 440*Math.pow(2,(midi-69)/12);
+/* ---------- 乐器注册表：加新乐器 = 加一项 ---------- */
+function pianoPlay(freq,when,dur){
+  if(!actx||muted)return;
+  const t=actx.currentTime+(when||0),end=Math.min(2.4,Math.max(0.5,(dur||0.6)*1.2));
+  const g=actx.createGain();
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.42,t+0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+end);g.connect(actx.destination);
+  [[1,1],[2,0.38],[3,0.16],[4,0.07]].forEach(h=>{
+    const o=actx.createOscillator();o.type='sine';o.frequency.value=freq*h[0];
+    const og=actx.createGain();og.gain.value=h[1];o.connect(og);og.connect(g);o.start(t);o.stop(t+end+0.05);
+  });
 }
-function playMelodyNote(){
-  ensureAudio();
-  if(!game)return;
-  const m=game.level.melody;
-  playTone(noteFreq(m[game.melodyIdx%m.length]),0.45,'triangle',0.16);
-  game.melodyIdx++;
+// 吉他：Karplus–Strong 拨弦，每个音高缓存一段
+const ksCache={};
+function ksBuffer(freq){
+  const key=Math.round(freq*10);if(ksCache[key])return ksCache[key];
+  const sr=actx.sampleRate,N=Math.max(2,Math.round(sr/freq)),len=Math.floor(sr*2.2);
+  const buf=actx.createBuffer(1,len,sr),d=buf.getChannelData(0);
+  for(let i=0;i<N;i++)d[i]=Math.random()*2-1;
+  for(let i=N;i<len;i++){const a=d[i-N],b=i-N-1>=0?d[i-N-1]:d[N-1];d[i]=0.996*0.5*(a+b);}
+  ksCache[key]=buf;return buf;
+}
+function guitarPlay(freq,when){
+  if(!actx||muted)return;
+  try{
+    const t=actx.currentTime+(when||0),src=actx.createBufferSource(),g=actx.createGain();
+    src.buffer=ksBuffer(freq);g.gain.value=0.55;src.connect(g);g.connect(actx.destination);src.start(t);
+  }catch(e){pianoPlay(freq,when,0.8);}
+}
+const INSTRUMENTS={
+  piano:{label:'🎹 钢琴',play:pianoPlay},
+  guitar:{label:'🎸 吉他',play:guitarPlay},
+  drums:{label:'🥁 架子鼓',disabled:true,note:'即将推出'},
+};
+function curInst(){return INSTRUMENTS[store.instrument]&&!INSTRUMENTS[store.instrument].disabled?store.instrument:'piano';}
+// 吉他弦品：从高音弦往下找 0–7 品内的位置
+const GUITAR=[64,59,55,50,45,40];
+function guitarPos(m){
+  for(let s=0;s<6;s++){const f=m-GUITAR[s];if(f>=0&&f<=7)return {s:s+1,f};}
+  for(let s=0;s<6;s++){const f=m-GUITAR[s];if(f>=0)return {s:s+1,f};}
+  return {s:6,f:m-GUITAR[5]};
 }
 
-/* ---------------- 背景伴奏：低音+和弦"咚-哒"，跟随谱子自动配和弦 ---------------- */
-let muted=!!store.muted;
-const BPM={twinkle:104,tiger:116,bee:110,ode:108,birthday:104,mary:112,boat:116,bridge:112,jingle:124,doremi:116,
-  edelweiss:96,farewell:88,newyear:108,spring:120,duck:112,oldmac:120,cuckoo:112,twinkle_var:104,canon:100,fur_elise:120};
-/* 和弦：按"音级"定义，再用曲子的调移调。C 大调用 0 级移位，D 大调移 +2，A 小调用小调级表 */
-const PC={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
-const MAJOR_SCALE=[0,2,4,5,7,9,11];          // 大调音阶
-const MAJOR_CHORDS={0:[0,4,7],5:[5,9,0],7:[7,11,2]};   // 大调 I / IV / V
-const MINOR_CHORDS={0:[0,3,7],5:[5,8,0],7:[7,10,2]};   // 小调 i / iv / v（小调）
-// 每首曲子的调性：key = 主音音级，minor = 是否小调
-const KEYS={canon:{key:2,minor:false},fur_elise:{key:9,minor:true}};
+/* ---------------- 乐理：调性 / 和弦 / 唱名 ---------------- */
+const MAJOR_SCALE=[0,2,4,5,7,9,11];
+const MAJOR_CHORDS={0:[0,4,7],5:[5,9,0],7:[7,11,2]};
+const MINOR_CHORDS={0:[0,3,7],5:[5,8,0],7:[7,10,2]};
+const KEYS={canon:{key:2,minor:false},fur_elise:{key:9,minor:true}};   // 伴奏用的调
+const DISPLAY_TONIC={canon:2};                                          // 简谱显示：卡农 1=D，其余 1=C
 function pcOf(note){
   const m=note.match(/^([A-G])(#?)(\d)$/);
   if(!m)return null;
@@ -543,50 +656,62 @@ function chordOf(note,level){
   if(!p)return {root:0,tones:[0,4,7]};
   const scale=k.minor?[0,2,3,5,7,8,10]:MAJOR_SCALE;
   const table=k.minor?MINOR_CHORDS:MAJOR_CHORDS;
-  const rel=((p.pc-k.key)%12+12)%12;            // 相对主音的音级
+  const rel=((p.pc-k.key)%12+12)%12;
   const deg=scale.indexOf(rel);
   let root=0;
-  if(deg===5)root=5;else if(deg===2||deg===7)root=7;else root=0;  // II/V 归 V 级，VI 归 I 级，IV 归 IV
+  if(deg===5)root=5;else if(deg===2||deg===7)root=7;else root=0;
   const tones=table[root].map(t=>((t+k.key)%12+12)%12);
   return {root:(root+k.key)%12,tones};
 }
-function freqOfPc(pc,oct){
-  const names=Object.keys(PC).find(n=>PC[n]===pc);
-  return noteFreq(names+oct);
+// 唱名：返回 {deg 1-7, acc 是否升号, oct 相对八度, color}
+function degreeOf(note,lv){
+  const m=noteMidi(note),tonic=(lv&&DISPLAY_TONIC[lv.id])||0;
+  const pc=m%12,oct=Math.floor(m/12)-1;
+  const rel=((pc-tonic)%12+12)%12;
+  let idx=MAJOR_SCALE.indexOf(rel),acc='';
+  if(idx<0){idx=0;for(let i=0;i<MAJOR_SCALE.length;i++){if(MAJOR_SCALE[i]<rel)idx=i;}acc='#';}
+  return {deg:idx+1,acc,oct:oct-(pc<tonic?1:0)-4,color:DEGREE_COLORS[idx]};
 }
-function scheduleBgm(){
-  if(!game||game.over||game.pausedRemaining!=null||!actx)return;
-  const level=game.level;
-  const beat=60/(BPM[level.id]||110);
-  while(game.bgmNext<actx.currentTime+0.35){
-    const t=game.bgmNext-actx.currentTime;
-    const note=level.melody[game.bgmIdx%level.melody.length];
-    const chord=chordOf(note,level);
-    if(game.bgmIdx%2===0){
-      playTone(freqOfPc(chord.root,2),beat*0.85,'sine',0.11,t);      // 咚：根音低音
-    }else{
-      chord.tones.forEach(pc=>playTone(freqOfPc(pc,3),beat*0.7,'triangle',0.035,t)); // 哒：和弦
-    }
-    game.bgmIdx++;
-    game.bgmNext+=beat;
-  }
+function keyLabel(lv){return '1='+(lv&&DISPLAY_TONIC[lv.id]?'D':'C');}
+// 把关卡整理成带时间轴的结构：events[{note,dur,start}] / loopBeats / lanes
+function prepareLevel(lv){
+  if(lv._prepared)return lv;
+  // 内置歌：melody + dur（缺的时值按 1 拍补，多的忽略）；自定义歌：直接给 events
+  const dl=lv.dur||[];
+  const events=lv.events?lv.events.map(e=>({note:e.note,dur:e.dur||1})):lv.melody.map((n,i)=>({note:n,dur:dl[i]||1}));
+  let b=0;events.forEach(e=>{e.start=b;b+=e.dur;});
+  lv.events=events;lv.loopBeats=b;lv.beatSec=60/(lv.bpm||100);lv.meter=lv.meter||4;
+  lv.melody=events.filter(e=>e.note).map(e=>e.note);
+  const used=new Set(lv.melody.map(noteMidi));const midis=[...used].sort((x,y)=>x-y);
+  const lanes=[];
+  for(let m=midis[0];m<=midis[midis.length-1];m++){if(!isBlack(m)||used.has(m))lanes.push(m);} // 白键全画出，黑键只画用到的
+  lv.lanes=lanes;lv._prepared=true;return lv;
 }
-function startBgm(){
-  if(!actx||!game)return;
-  stopBgm();
-  game.bgmNext=actx.currentTime+0.3;
-  game.bgmTimer=setInterval(scheduleBgm,110);
-}
-function stopBgm(){if(game&&game.bgmTimer)clearInterval(game.bgmTimer);game.bgmTimer=null;}
 
 /* ---------------- 主界面 ---------------- */
+function renderInstPicker(){
+  const box=el.instPicker;box.innerHTML='';
+  Object.keys(INSTRUMENTS).forEach(k=>{
+    const ins=INSTRUMENTS[k],b=document.createElement('button');
+    b.className='inst-btn'+(store.instrument===k?' sel':'');
+    b.innerHTML=ins.label+(ins.note?' <small>'+ins.note+'</small>':'');
+    if(ins.disabled){b.disabled=true;b.title=ins.note;}
+    else b.addEventListener('click',()=>{store.instrument=k;saveStore();renderStart();toast('已切换为'+ins.label.replace(/^\S+\s*/,''));});
+    box.appendChild(b);
+  });
+  const easy=document.createElement('button');
+  easy.className='inst-btn easy-toggle'+(store.easy?' on':'');
+  easy.textContent='简易模式：'+(store.easy?'开':'关');
+  easy.title='开着时点哪里都算命中，适合小一点的孩子';
+  easy.addEventListener('click',()=>{store.easy=!store.easy;saveStore();renderStart();toast(store.easy?'简易模式已开：点哪都算对':'简易模式已关：要点对琴键');});
+  box.appendChild(easy);
+}
 function renderStart(){
   el.coins.textContent=store.coins;
+  renderInstPicker();
   el.chipList.innerHTML='';
   const expanded=!!store.expanded;
-  const customs=customLevels();
   const all=allLevels();
-  // 折叠时最多只留 2 首已拥有的歌：当前选中的优先，再补第一首；展开时显示全部
   let shown;
   if(expanded){
     shown=all;
@@ -601,7 +726,6 @@ function renderStart(){
     }
     shown=picked;
   }
-  // 自定义歌排最前面
   shown=[...shown.filter(lv=>lv.custom),...shown.filter(lv=>!lv.custom)];
   for(const lv of shown){
     const owned=store.owned.includes(lv.id);
@@ -611,7 +735,6 @@ function renderStart(){
       ?'♪ '+lv.name+' <small>'+(lv.custom?'✏️':diffTag(lv.stars))+'</small>'+(lv.custom?'<span class="del" title="删除">✕</span>':'')
       :'🔒 '+lv.name+' <small>'+lv.price+'🪙</small>';
     chip.addEventListener('click',e=>{
-      // 点自定义歌上的 ✕ = 删除
       if(lv.custom&&e.target.closest('.del')){
         if(store.selected===lv.id){store.selected='twinkle';}
         store.custom=store.custom.filter(c=>c.id!==lv.id);
@@ -626,7 +749,6 @@ function renderStart(){
     if(lv.custom)chip.title='点击使用，点右上角 ✕ 删除';
     el.chipList.appendChild(chip);
   }
-  // 展开/收起按钮
   const toggle=document.createElement('button');
   toggle.id='btnToggleList';
   toggle.className='chip toggle';
@@ -634,62 +756,61 @@ function renderStart(){
   toggle.innerHTML=expanded
     ?'▲ 收起列表'
     :'▾ 展开全部 '+all.length+' 首 <small>另有 '+(all.length-shown.length)+' 首</small>';
-  toggle.addEventListener('click',()=>{
-    store.expanded=!expanded;saveStore();renderStart();
-  });
+  toggle.addEventListener('click',()=>{store.expanded=!expanded;saveStore();renderStart();});
   el.chipList.appendChild(toggle);
 }
 
-/* ---------------- 自定义歌曲：简谱 → 音名 ---------------- */
-// 简谱记法：1-7 = do re mi fa sol la si（C 大调），0 = 休止，' 高八度，, 低八度，- = 延长上一音（这里当休止处理）
+/* ---------------- 自定义歌曲：简谱 → 事件 ---------------- */
 const JIANPU_PC={1:0,2:2,3:4,4:5,5:7,6:9,7:11};
 const JIANPU_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+// 记法：数字 = 1 拍，'-' 延长前一个音 1 拍，'0' 休止 1 拍，' 高八度，, 低八度，'|' 小节线忽略
 function parseJianpu(text){
-  // 分隔符：空白、中文逗号/顿号；英文逗号留给低音标记（如 5,）
-  const tokens=text.trim().split(/[\s，、]+/).filter(Boolean);
+  const tokens=text.replace(/\|/g,' ').trim().split(/[\s，、]+/).filter(Boolean);
   if(!tokens.length)return {ok:false,err:'请输入旋律'};
   if(tokens.length<4)return {ok:false,err:'旋律太短了，至少要 4 个音'};
-  if(tokens.length>120)return {ok:false,err:'旋律太长了，最多 120 个音'};
-  const melody=[];
+  if(tokens.length>240)return {ok:false,err:'旋律太长了，最多 240 个音'};
+  const ev=[];
   for(const t of tokens){
-    if(t==='0'||t==='-'){melody.push(null);continue;} // 休止
-    const m=t.match(/^([1-7])('+)?(,+)?$/);
+    if(t==='0'){ev.push({note:null,dur:1});continue;}
+    if(t==='-'){
+      if(!ev.length)return {ok:false,err:'开头不能是 -，请先用数字写一个音'};
+      ev[ev.length-1].dur+=1;continue;
+    }
+    const m=/^([1-7])('+)?(,+)?$/.exec(t);
     if(!m)return {ok:false,err:"看不懂「"+t+"」，请用 1-7 数字，高音加 '，低音加 ,"};
-    const base=JIANPU_PC[+m[1]];
-    let oct=4;
-    if(m[2])oct+=m[2].length;   // ' 数量 = 升几个八度
-    if(m[3])oct-=m[3].length;   // , 数量 = 降几个八度
-    melody.push(JIANPU_NAMES[base]+oct);
+    let oct=4;if(m[2])oct+=m[2].length;if(m[3])oct-=m[3].length;
+    ev.push({note:JIANPU_NAMES[JIANPU_PC[+m[1]]]+oct,dur:1});
   }
-  return {ok:true,melody};
+  if(!ev.some(e=>e.note))return {ok:false,err:'至少要有一个音符'};
+  return {ok:true,events:ev};
 }
 const CUSTOM_PRESETS=[
-  {name:'小星星',notes:"1 1 5 5 6 6 5 - 4 4 3 3 2 2 1 -"},
+  {name:'小星星',notes:"1 1 5 5 6 6 5 - | 4 4 3 3 2 2 1 - |"},
   {name:'粉刷匠',notes:"5 3 5 3 5 3 1 - 2 4 3 2 5 - 5 3 5 3 5 3 1 - 2 4 3 2 1 - - -"},
   {name:'找朋友',notes:"5 6 5 6 5 6 5 - 5 1' 7 6 5 5 3 - 5 5 3 4 5 5 3 - 2 4 3 2 1 - - -"},
   {name:'世上只有妈妈好',notes:"6 5 3 5 1' 6 - 5 3 5 6 5 3 2 - 3 5 6 5 3 2 1 - 6, 1 2 3 2 1 - - -"},
 ];
-function customLevels(){return (store.custom||[]).map(c=>({
-  id:c.id,name:c.name,price:0,stars:3,spawn:1500,life:4000,reward:8,custom:true,melody:c.melody
-}));}
+function customLevels(){return (store.custom||[]).map(c=>{
+  const events=Array.isArray(c.events)?c.events.map(e=>({note:e.note,dur:e.dur||1})):(c.melody||[]).map(n=>({note:n,dur:1}));
+  return {id:c.id,name:c.name,price:0,stars:3,reward:8,custom:true,bpm:c.bpm||100,events};
+});}
 function allLevels(){return LEVELS.concat(customLevels());}
 function findLevel(id){return allLevels().find(l=>l.id===id)||LEVELS[0];}
 function openCustomEditor(name){
   el.customName.value=name||'';
   el.customNotes.value='';
+  el.customBpm.value='100';
   el.customErr.textContent='';
   el.customMask.classList.add('show');
   setTimeout(()=>el.customNotes.focus(),50);
 }
-function closeCustomEditor(){el.customMask.classList.remove('show');el.customNotes.blur();el.customName.blur();}
+function closeCustomEditor(){el.customMask.classList.remove('show');el.customNotes.blur();el.customName.blur();el.customBpm.blur();}
 function saveCustomSong(){
   const name=el.customName.value.trim()||'我的歌';
   const parsed=parseJianpu(el.customNotes.value);
   if(!parsed.ok){el.customErr.textContent=parsed.err;return;}
-  // 休止符不参与旋律播放，但保留位置：用 null 过滤掉，游戏里只播有效音
-  const melody=parsed.melody.filter(Boolean);
-  if(!melody.length){el.customErr.textContent='至少要有一个音符';return;}
-  const song={id:'custom_'+Date.now(),name:name,melody:melody};
+  const bpm=Math.max(40,Math.min(240,parseInt(el.customBpm.value,10)||100));
+  const song={id:'custom_'+Date.now(),name:name,bpm:bpm,events:parsed.events};
   store.custom=(store.custom||[]).concat(song);
   store.owned.push(song.id);
   store.selected=song.id;
@@ -698,7 +819,6 @@ function saveCustomSong(){
   renderStart();
   toast('已添加「'+name+'」，直接开玩！');
 }
-// 预设按钮
 (function buildPresets(){
   for(const p of CUSTOM_PRESETS){
     const b=document.createElement('button');
@@ -717,7 +837,7 @@ function openSearch(){
   el.searchInput.value='';
   renderSearch('');
   el.searchMask.classList.add('show');
-  setTimeout(()=>el.searchInput.focus(),50); // 等面板显示后再聚焦，手机才会弹键盘
+  setTimeout(()=>el.searchInput.focus(),50);
 }
 function closeSearch(){
   el.searchMask.classList.remove('show');
@@ -753,7 +873,6 @@ function renderSearch(q){
     }
     el.searchResults.appendChild(b);
   }
-  // 底部常驻：添加自定义歌曲
   el.searchResults.appendChild(makeAddButton(kw||''));
 }
 function makeAddButton(name){
@@ -785,7 +904,7 @@ function renderShop(){
     const card=document.createElement('div');
     card.className='shop-card wobbly';
     card.innerHTML='<div><div class="shop-name">♪ '+lv.name+' <small>'+diffTag(lv.stars)+'</small></div>'
-      +'<div class="shop-meta">音符每 '+(lv.spawn/1000)+' 秒出现 1 个 · 停留 '+(lv.life/1000)+' 秒 · 胜利 +'+lv.reward+' 金币</div></div>';
+      +'<div class="shop-meta">♩='+lv.bpm+' · '+lv.melody.length+' 个音符 · 胜利 +'+lv.reward+' 金币</div></div>';
     const b=document.createElement('button');
     b.className='btn btn-small';
     if(owned){
@@ -810,179 +929,356 @@ function renderShop(){
   }
 }
 
-/* ---------------- 游戏主逻辑 ---------------- */
+/* =====================================================================
+   游戏引擎 v2：音符按歌曲节奏从上往下落，落到琴键上时点它
+   三种模式：challenge 挑战（计时计分）/ demo 听演示（自动弹）/ practice 跟弹（等你点）
+   ===================================================================== */
 let game=null;
-
-function startGame(){
-  if(game&&!game.over)return; // 防止连点造成双开
+function startGame(mode){
+  mode=mode||'challenge';
+  if(game&&!game.over)return;
   ensureAudio();
-  const level=findLevel(store.selected);
-  game={level:level,score:0,melodyIdx:0,over:false,endAt:Date.now()+GAME_MS,
-        spawnTimer:null,tickTimer:null,bgmTimer:null,bgmIdx:0,bgmNext:0,pausedRemaining:null};
+  const level=prepareLevel(findLevel(store.selected));
+  const now=pickClock();
+  game={mode,level,now,score:0,combo:0,maxCombo:0,hits:0,miss:0,over:false,pausedAt:null,
+        t0:now()+LEAD,songT:-LEAD,lastNow:now(),live:[],liveKeys:new Set(),
+        bgmTimer:null,bgmNextBeat:0,raf:0,driver:0,lastFrame:0,lastTick:-999,lastHud:0,tokens:[],curTok:-1,endAt:Date.now()+GAME_MS};
+  // 伴奏和弦：每一拍配"此刻正在响的音"的和弦
+  game.beatChords=[];let last={root:0,tones:[0,4,7]};
+  for(let b=0;b<Math.ceil(level.loopBeats);b++){
+    const ev=level.events.find(e=>e.note&&e.start<=b+1e-6&&b<e.start+e.dur-1e-6);
+    if(ev)last=chordOf(ev.note,level);
+    game.beatChords.push({bass:freqOfMidi((2+1)*12+last.root),tones:last.tones.map(pc=>freqOfMidi((3+1)*12+pc))});
+  }
+  el.playArea.innerHTML='<div id="lanes"></div><div id="hitLine"></div>';
+  el.playArea.style.setProperty('--lw','40px');
+  document.body.dataset.mode=mode;
+  el.hudMode.textContent=mode==='demo'?'🎧 演示中':'🎹 跟弹中';
   el.hudScore.textContent='0';
-  el.hudSong.textContent='♪ '+level.name;
-  el.playArea.innerHTML='';
+  el.songInfoText.textContent='♪ '+level.name+' · '+keyLabel(level)+' · ♩='+level.bpm;
+  el.hudCombo.textContent='';
   updateTimer(GAME_MS);
   showScreen('screen-game');
-  game.spawnTimer=setInterval(spawnNote,level.spawn);
-  game.tickTimer=setInterval(tick,200);
-  spawnNote(); // 开局立刻出一个
-  startBgm();  // 背景伴奏开始
+  buildStrip(level);
+  layoutGame();
+  el.pauseMask.classList.remove('show');
+  if(mode!=='practice')game.bgmTimer=setInterval(scheduleBgm,100);
+  game.lastNow=now();game.lastFrame=0;
+  // 双驱动：rAF 画面最顺，但有些内嵌浏览器会把它节流到 0；定时器兜底，谁在跑用谁
+  game.driver=setInterval(()=>{if(game&&game.pausedAt==null)frame();},16);
+  game.raf=requestAnimationFrame(function tick(){if(!game||game.pausedAt!=null)return;frame();game.raf=requestAnimationFrame(tick);});
 }
 
-function tick(){
+function scheduleBgm(){
+  if(!game||game.over||game.pausedAt!=null||!actx||game.mode==='practice')return;
+  const lv=game.level,now=game.now();
+  while(true){
+    const t=game.bgmNextBeat*lv.beatSec+game.t0-now;
+    if(t>0.35)break;
+    if(t>=-0.05){
+      const b=((game.bgmNextBeat%lv.loopBeats)+lv.loopBeats)%lv.loopBeats;
+      const ch=game.beatChords[Math.min(game.beatChords.length-1,Math.floor(b))]||game.beatChords[0];
+      if(game.bgmNextBeat%2===0)playTone(ch.bass,lv.beatSec*0.85,'sine',0.11,Math.max(0,t));
+      else ch.tones.forEach(f=>playTone(f,lv.beatSec*0.7,'triangle',0.035,Math.max(0,t)));
+    }
+    game.bgmNextBeat++;
+  }
+}
+function stopBgm(){if(game&&game.bgmTimer)clearInterval(game.bgmTimer);if(game)game.bgmTimer=null;}
+
+/* ---------- 简谱进度条 ---------- */
+function buildStrip(level){
+  el.scoreInner.innerHTML='';game.tokens=[];
+  level.events.forEach((ev,i)=>{
+    if(i>0&&ev.start>0&&Math.abs(ev.start/level.meter-Math.round(ev.start/level.meter))<1e-6){
+      const bar=document.createElement('span');bar.className='jp bar';bar.textContent='|';el.scoreInner.appendChild(bar);
+    }
+    if(!ev.note)return;
+    const d=degreeOf(ev.note,level);
+    const s=document.createElement('span');s.className='jp';s.style.setProperty('--c',d.color);
+    const u=document.createElement('span');u.className='u'+(ev.dur<0.99?(' u'+(ev.dur<=0.26?2:1)):'');u.textContent=d.deg;
+    s.appendChild(u);
+    let html='';
+    if(d.acc)html+='<sup class="acc">#</sup>';
+    if(d.oct>0)html+="'".repeat(d.oct);
+    if(d.oct<0)html+=','.repeat(-d.oct);
+    if(Math.abs(ev.dur-0.75)<0.01)html+='<i class="dot">•</i>';
+    if(Math.abs(ev.dur-1/3)<0.01)html+='<sup class="tri">3</sup>';
+    if(ev.dur>=2)html+='<span class="dash">'+'-'.repeat(Math.round(ev.dur)-1)+'</span>';
+    if(html)s.insertAdjacentHTML('beforeend',html);
+    el.scoreInner.appendChild(s);
+    game.tokens.push({i,el:s,center:0});
+  });
+}
+function updateStrip(){
+  const lv=game.level,loopSec=lv.loopBeats*lv.beatSec;
+  let pos=game.songT;if(pos>=0)pos%=loopSec;
+  let cur=-1;
+  for(let t=0;t<game.tokens.length;t++){const ev=lv.events[game.tokens[t].i];if(ev.start*lv.beatSec<=pos+0.001)cur=t;else break;}
+  if(cur!==game.curTok){
+    if(game.curTok>=0&&game.tokens[game.curTok])game.tokens[game.curTok].el.className='jp past';
+    if(cur>=0){
+      game.tokens[cur].el.className='jp cur';
+      for(let t=Math.max(0,cur-4);t<cur;t++)game.tokens[t].el.className='jp past';
+    }
+    game.curTok=cur;
+  }
+  const c=cur>=0?game.tokens[cur].center:0;
+  el.scoreInner.style.transform='translate3d('+(el.scoreStrip.clientWidth/2-c)+'px,0,0)';
+}
+
+/* ---------- 布局 / 乐器条 ---------- */
+function layoutGame(){
   if(!game)return;
-  const remain=game.endAt-Date.now();
-  updateTimer(Math.max(0,remain));
-  if(remain<=0)endGame(false);
+  const lv=game.level,W=el.playArea.clientWidth,H=el.playArea.clientHeight;
+  game.laneW=W/lv.lanes.length;
+  game.noteSize=Math.max(22,Math.min(46,game.laneW-6));
+  game.pxPerSec=H/APPROACH;
+  const lanes=document.getElementById('lanes');if(lanes)lanes.style.setProperty('--lw',game.laneW+'px');
+  buildInstrument();
+  const base=el.scoreInner.getBoundingClientRect().left;
+  game.tokens.forEach(t=>{const r=t.el.getBoundingClientRect();t.center=r.left-base+r.width/2;});
+}
+function buildInstrument(){
+  const lv=game.level,strip=el.instStrip;strip.innerHTML='';
+  const guitar=curInst()==='guitar';
+  strip.className='inst-strip wobbly '+(guitar?'guitar':'piano');
+  const lw=game.laneW;
+  lv.lanes.forEach((m,i)=>{
+    const d=document.createElement('div'),deg=degreeOf(midiName(m),lv),used=lv.melody.some(n=>noteMidi(n)===m);
+    if(guitar){
+      const p=guitarPos(m);d.className='dot';d.innerHTML=p.s+'弦<br>'+p.f+'品';
+      d.style.left=(i*lw+lw/2)+'px';
+    }else{
+      d.className='key'+(isBlack(m)?' black':'');d.innerHTML=used?'<span class="lbl">'+(deg.acc?'♯':'')+deg.deg+'</span>':'';
+      d.style.left=(i*lw)+'px';d.style.width=lw+'px';
+    }
+    d.dataset.lane=i;
+    el.instStrip.appendChild(d);
+  });
+}
+function lightPad(lane){
+  const pad=el.instStrip.children[lane];if(!pad)return;
+  pad.classList.remove('lit');void pad.offsetWidth;pad.classList.add('lit');
+  clearTimeout(pad._t);pad._t=setTimeout(()=>pad.classList.remove('lit'),180);
+}
+window.addEventListener('resize',()=>{if(game)layoutGame();});
+
+/* ---------- 音符生成 / 更新 ---------- */
+function spawnLive(){
+  const lv=game.level,n=lv.events.length,loopSec=lv.loopBeats*lv.beatSec;
+  const L=Math.max(0,Math.floor(game.songT/loopSec));
+  for(let loop=L-1;loop<=L+1;loop++){
+    if(loop<0)continue;
+    for(let i=0;i<n;i++){
+      const ev=lv.events[i];if(!ev.note)continue;
+      const k=loop*n+i,hitT=loop*loopSec+ev.start*lv.beatSec;
+      if(hitT>game.songT-0.3&&hitT<game.songT+APPROACH&&!game.liveKeys.has(k)){
+        const d=degreeOf(ev.note,lv),lane=lv.lanes.indexOf(noteMidi(ev.note));
+        const e=document.createElement('div');e.className='fnote';e.style.setProperty('--c',d.color);
+        const s=game.noteSize;e.style.width=e.style.height=s+'px';e.style.fontSize=Math.round(s*0.5)+'px';
+        e.textContent=d.deg+(d.acc?'♯':'')+(d.oct>0?"'".repeat(d.oct):(d.oct<0?','.repeat(-d.oct):''));
+        el.playArea.appendChild(e);
+        game.live.push({k,i,hitT,lane,el:e,state:'pending'});game.liveKeys.add(k);
+      }
+    }
+  }
+}
+function updateLive(){
+  const H=el.playArea.clientHeight,s=game.noteSize;
+  for(const n of game.live){
+    if(n.state!=='pending')continue;
+    const y=H-s/2-(n.hitT-game.songT)*game.pxPerSec,x=n.lane*game.laneW+game.laneW/2-s/2;
+    n.el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
+    if(game.mode==='challenge'&&game.songT>n.hitT+GOOD){
+      n.state='miss';n.el.style.setProperty('--tf',n.el.style.transform);n.el.classList.add('miss');
+      game.combo=0;game.miss++;updateCombo();
+      const e=n.el;setTimeout(()=>e.remove(),420);
+    }
+  }
+  game.live=game.live.filter(n=>{if(!n.el.isConnected){game.liveKeys.delete(n.k);return false;}return true;});
 }
 
+/* ---------- 点击 ---------- */
+function handleTap(lane){
+  if(!game||game.over||game.pausedAt!=null)return;
+  const lv=game.level;
+  let target=null,best=1e9;
+  for(const n of game.live){
+    if(n.state!=='pending')continue;
+    const dt=game.songT-n.hitT;
+    if(dt<-GOOD||dt>GOOD)continue;
+    if(!store.easy&&n.lane!==lane)continue;
+    const ad=Math.abs(dt);if(ad<best){best=ad;target=n;}
+  }
+  if(target){hitNote(target,game.songT-target.hitT);return;}
+  const m=lv.lanes[lane];                        // 判定窗里没有音符 → 自由弹奏，这个键照样响
+  if(m!=null){INSTRUMENTS[curInst()].play(freqOfMidi(m),0,0.6);lightPad(lane);}
+}
+function hitNote(n,off){
+  if(n.state!=='pending')return;
+  n.state='hit';
+  const lv=game.level,ev=lv.events[n.i],pf=Math.abs(off)<=PERFECT;
+  INSTRUMENTS[curInst()].play(freqOfMidi(noteMidi(ev.note)),0,ev.dur*lv.beatSec);
+  lightPad(n.lane);
+  n.el.style.setProperty('--tf',n.el.style.transform);n.el.classList.add('hit');
+  const e=n.el;setTimeout(()=>e.remove(),320);
+  game.combo++;if(game.combo>game.maxCombo)game.maxCombo=game.combo;game.hits++;
+  if(game.mode!=='demo')judge(n.lane,pf?'完美!':'不错!',pf);
+  if(game.mode==='challenge'){
+    game.score+=5;el.hudScore.textContent=game.score;scorePop(n.lane);
+    if(game.score>=GOAL){updateCombo();endGame(true);return;}
+  }
+  updateCombo();
+}
+function judge(lane,text,pf){
+  const x=lane*game.laneW+game.laneW/2,y=el.playArea.clientHeight-58;
+  const j=document.createElement('div');j.className='judge'+(pf?' pf':'');j.textContent=text;
+  j.style.left=x+'px';j.style.top=y+'px';el.playArea.appendChild(j);setTimeout(()=>j.remove(),600);
+}
+function scorePop(lane){
+  const x=lane*game.laneW+game.laneW/2,y=el.playArea.clientHeight-30;
+  const f=document.createElement('div');f.className='score-pop';f.textContent='+5';
+  f.style.left=x+'px';f.style.top=y+'px';el.playArea.appendChild(f);setTimeout(()=>f.remove(),700);
+}
+function updateCombo(){el.hudCombo.textContent=game.combo>=3?('🔥 连击 x'+game.combo):'';}
+
+/* ---------- 主循环 ---------- */
+function frame(){
+  if(!game)return;
+  const now=game.now();
+  if(now-game.lastFrame<0.006)return;game.lastFrame=now;
+  if(game.mode==='practice'){
+    // 跟弹：时间走到下一个没点的音符就停住等
+    let clamp=Infinity;
+    for(const n of game.live)if(n.state==='pending'&&n.hitT<clamp)clamp=n.hitT;
+    const dt=Math.min(0.1,Math.max(0,now-game.lastNow));game.lastNow=now;
+    game.songT=Math.min(game.songT+dt,clamp);
+    const beat=Math.floor(game.songT/game.level.beatSec);
+    if(game.songT>=0&&beat!==game.lastTick){game.lastTick=beat;playTone(1000,0.05,'square',0.05);}
+  }else{
+    game.songT=now-game.t0;
+  }
+  spawnLive();updateLive();
+  if(game.mode==='demo'){
+    for(const n of game.live)if(n.state==='pending'&&game.songT>=n.hitT)hitNote(n,0);
+    if(game.songT>=game.level.loopBeats*game.level.beatSec+0.6){finishFree('🎧 演示结束，试试自己弹吧！');return;}
+  }
+  if(game.mode==='practice'&&game.hits>=game.level.events.filter(e=>e.note).length){finishFree('🎹 跟弹完成一遍！再来一次或者试试挑战模式');return;}
+  updateStrip();
+  if(game.mode==='challenge'){
+    const t=Date.now();
+    if(t-game.lastHud>200){game.lastHud=t;updateTimer(Math.max(0,game.endAt-t));}
+    if(t>=game.endAt){endGame(false);return;}
+  }
+}
 function updateTimer(ms){
-  const s=Math.ceil(ms/1000);
-  const m=Math.floor(s/60),r=s%60;
+  const s=Math.ceil(ms/1000),m=Math.floor(s/60),r=s%60;
   el.hudTime.textContent='⏰ '+m+':'+String(r).padStart(2,'0');
   el.hudTime.classList.toggle('low',s<=30);
 }
 
-function spawnNote(){
-  if(!game||game.over)return;
-  if(el.playArea.querySelectorAll('.note').length>=MAX_NOTES)return;
-  const level=game.level;
-  const n=document.createElement('div');
-  n.className='note pop-in';
-  n.style.setProperty('--c',NOTE_COLORS[Math.floor(Math.random()*NOTE_COLORS.length)]);
-  n.style.setProperty('--rot',(Math.random()*30-15).toFixed(1)+'deg');
-  // 随机位置，尽量避免和现有音符重叠；底部留安全边距（避开 Home 条/微信底栏）
-  const w=el.playArea.clientWidth,h=el.playArea.clientHeight,size=64;
-  const bottomSafe=h>420?46:8;
-  let x=8,y=8;
-  for(let i=0;i<10;i++){
-    x=8+Math.random()*Math.max(1,w-size-16);
-    y=8+Math.random()*Math.max(1,h-size-16-bottomSafe);
-    let ok=true;
-    for(const o of el.playArea.children){
-      if(!o.classList.contains('note'))continue;
-      const ox=parseFloat(o.style.left)+32,oy=parseFloat(o.style.top)+32;
-      if(Math.hypot(x+32-ox,y+32-oy)<76){ok=false;break;}
-    }
-    if(ok)break;
-  }
-  n.style.left=x+'px';
-  n.style.top=y+'px';
-  n.innerHTML=NOTE_SVG;
-  if(window.PointerEvent){n.addEventListener('pointerdown',onNoteTap);}
-  else{n.addEventListener('touchstart',onNoteTap,{passive:true});n.addEventListener('mousedown',onNoteTap);}
-  el.playArea.appendChild(n);
-  setTimeout(()=>{if(n.isConnected)n.classList.add('warn');},Math.max(0,level.life-1500));
-  setTimeout(()=>{
-    if(n.isConnected){n.classList.add('gone');setTimeout(()=>n.remove(),250);}
-  },level.life);
+/* ---------- 结束 / 退出 ---------- */
+function cleanupGame(){
+  if(!game)return;
+  cancelAnimationFrame(game.raf);clearInterval(game.driver);stopBgm();
+  el.playArea.innerHTML='';el.pauseMask.classList.remove('show');
+  delete document.body.dataset.mode;game=null;
 }
-
-function onNoteTap(e){
-  if(!game||game.over)return;
-  const n=e.currentTarget;
-  if(n.dataset.tapped)return;
-  n.dataset.tapped='1';
-  game.score+=5;
-  el.hudScore.textContent=game.score;
-  playMelodyNote();
-  n.classList.remove('pop-in');
-  n.classList.add('burst');
-  setTimeout(()=>n.remove(),350);
-  // +5 飘字
-  const f=document.createElement('div');
-  f.className='score-pop';
-  f.textContent='+5';
-  f.style.left=n.style.left;
-  f.style.top=n.style.top;
-  el.playArea.appendChild(f);
-  setTimeout(()=>f.remove(),700);
-  if(game.score>=GOAL)endGame(true);
+function finishFree(msg){
+  const wasChallenge=game&&game.mode==='challenge';
+  cleanupGame();renderStart();showScreen('screen-start');
+  if(!wasChallenge)toast(msg);
 }
-
 function endGame(win){
   if(!game||game.over)return;
   game.over=true;
-  stopBgm();
-  clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
-  el.playArea.innerHTML='';
-  el.pauseMask.classList.remove('show');
+  const g=game;cleanupGame();
   ensureAudio();
   if(win){
-    store.coins+=game.level.reward;saveStore();
-    el.winSong.textContent='♪ '+game.level.name;
-    el.winReward.textContent='+'+game.level.reward+' 金币';
+    store.coins+=g.level.reward;saveStore();
+    el.winSong.textContent='♪ '+g.level.name;
+    el.winReward.textContent='+'+g.level.reward+' 金币';
     showScreen('screen-win');
     launchConfetti();
     [523.25,659.25,783.99,1046.5].forEach((f,i)=>playTone(f,0.4,'triangle',0.16,i*0.13));
   }else{
-    el.loseScore.textContent='这次得了 '+game.score+' 分';
+    el.loseScore.textContent='这次得了 '+g.score+' 分';
     showScreen('screen-lose');
     playTone(329.63,0.4,'sine',0.14,0);
     playTone(261.63,0.6,'sine',0.14,0.3);
   }
-  game=null;
 }
-
 function quitGame(){
   if(!game)return;
-  game.over=true;
-  stopBgm();
-  clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
-  el.playArea.innerHTML='';
-  el.pauseMask.classList.remove('show');
-  game=null;
-  renderStart();
-  showScreen('screen-start');
+  cleanupGame();renderStart();showScreen('screen-start');
 }
-
 function launchConfetti(){
   el.confetti.innerHTML='';
   const icons=['♪','♫','♩','🌟','✨'];
+  const colors=['#ff8a8a','#8ab6ff','#8fd694','#ffd97a','#c9a0ff','#ffa8c9'];
   for(let i=0;i<24;i++){
     const s=document.createElement('span');
     s.className='confetti';
     s.textContent=icons[i%icons.length];
     s.style.left=(Math.random()*100)+'%';
     s.style.fontSize=(18+Math.random()*16)+'px';
-    s.style.color=NOTE_COLORS[i%NOTE_COLORS.length];
+    s.style.color=colors[i%colors.length];
     s.style.animationDelay=(Math.random()*1.2)+'s';
     s.style.animationDuration=(1.8+Math.random()*1.6)+'s';
     el.confetti.appendChild(s);
   }
 }
 
-/* ---------------- 切后台自动暂停 ---------------- */
+/* ---------- 暂停 / 恢复 ---------- */
 function pauseGame(){
-  if(!game||game.over||game.pausedRemaining!=null)return;
-  game.pausedRemaining=game.endAt-Date.now();
-  stopBgm();
-  clearInterval(game.spawnTimer);clearInterval(game.tickTimer);
+  if(!game||game.over||game.pausedAt!=null)return;
+  game.pausedAt=game.now();
+  cancelAnimationFrame(game.raf);clearInterval(game.driver);stopBgm();
   el.pauseMask.classList.add('show');
 }
 function resumeGame(){
-  if(!game||game.pausedRemaining==null)return;
-  game.endAt=Date.now()+game.pausedRemaining;
-  game.pausedRemaining=null;
-  game.spawnTimer=setInterval(spawnNote,game.level.spawn);
-  game.tickTimer=setInterval(tick,200);
-  startBgm();
-  el.pauseMask.classList.remove('show');
+  if(!game||game.pausedAt==null)return;
+  const delta=game.now()-game.pausedAt;
+  game.t0+=delta;game.endAt+=delta*1000;game.pausedAt=null;game.lastNow=game.now();
+  game.bgmNextBeat=Math.max(0,Math.ceil((game.now()-game.t0)/game.level.beatSec));
+  if(game.mode!=='practice')game.bgmTimer=setInterval(scheduleBgm,100);
+  el.pauseMask.classList.remove('show');game.lastFrame=0;
+  game.driver=setInterval(()=>{if(game&&game.pausedAt==null)frame();},16);
+  game.raf=requestAnimationFrame(function tick(){if(!game||game.pausedAt!=null)return;frame();game.raf=requestAnimationFrame(tick);});
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)pauseGame();
-  else if(game&&game.pausedRemaining!=null)resumeGame();
+  else if(game&&game.pausedAt!=null)resumeGame();
 });
 el.pauseMask.addEventListener('click',resumeGame);
 
-/* ---------------- 按钮与初始化 ---------------- */
-$('btnStart').addEventListener('click',startGame);
+/* ---------- 输入 ---------- */
+el.playArea.addEventListener('pointerdown',e=>{
+  if(!game)return;
+  const r=el.playArea.getBoundingClientRect();
+  handleTap(Math.max(0,Math.min(game.level.lanes.length-1,Math.floor((e.clientX-r.left)/game.laneW))));
+});
+el.instStrip.addEventListener('pointerdown',e=>{
+  const p=e.target.closest('[data-lane]');if(p)handleTap(+p.dataset.lane);
+});
+// 电脑键盘：a s d f g h j k l ; 对应从左到右的键
+const KEY_LANES='asdfghjkl;';
+document.addEventListener('keydown',e=>{
+  if(!game||game.over||!$('screen-game').classList.contains('active'))return;
+  const i=KEY_LANES.indexOf(e.key);
+  if(i>=0&&i<game.level.lanes.length){e.preventDefault();handleTap(i);}
+});
+
+/* ---------- 按钮与初始化 ---------- */
+$('btnStart').addEventListener('click',()=>startGame('challenge'));
+$('btnDemo').addEventListener('click',()=>startGame('demo'));
+$('btnPractice').addEventListener('click',()=>startGame('practice'));
 $('btnShop').addEventListener('click',openShop);
 $('btnShopBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
-$('btnWinAgain').addEventListener('click',startGame);
+$('btnWinAgain').addEventListener('click',()=>startGame('challenge'));
 $('btnWinBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
-$('btnLoseAgain').addEventListener('click',startGame);
+$('btnLoseAgain').addEventListener('click',()=>startGame('challenge'));
 $('btnLoseBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
 $('btnQuit').addEventListener('click',quitGame);
 $('btnMute').addEventListener('click',()=>{
@@ -994,11 +1290,9 @@ $('btnMute').addEventListener('click',()=>{
 function initMuteBtn(){$('btnMute').textContent=muted?'🔇':'🔊';}
 initMuteBtn();
 
-// 按钮按下的小音效
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.btn,.chip')){ensureAudio();playTone(740,0.07,'sine',0.07);}
+  if(e.target.closest('.btn,.chip,.inst-btn')){ensureAudio();playTone(740,0.07,'sine',0.07);}
 });
-// 游戏页面禁用长按菜单
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 let toastTimer=null;
@@ -1006,7 +1300,7 @@ function toast(msg){
   el.toast.textContent=msg;
   el.toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.toast.classList.remove('show'),1600);
+  toastTimer=setTimeout(()=>el.toast.classList.remove('show'),1800);
 }
 
 renderStart();
@@ -1022,7 +1316,7 @@ renderStart();
     s.textContent=icons[i%icons.length];
     s.style.left=(3+Math.random()*90)+'%';
     s.style.top=(3+Math.random()*84)+'%';
-    s.style.color=NOTE_COLORS[i%NOTE_COLORS.length];
+    s.style.color=DEGREE_COLORS[i%DEGREE_COLORS.length];
     s.style.fontSize=(26+Math.random()*26)+'px';
     s.style.animationDuration=(5+Math.random()*6)+'s';
     s.style.animationDelay=(-Math.random()*8)+'s';
@@ -1030,7 +1324,9 @@ renderStart();
   }
 })();
 // 供自动化测试使用
-window.__yinFu={startGame,endGame,store,LEVELS,getGame:()=>game,getActx:()=>actx,setMuted:v=>{muted=v;},pauseGame,resumeGame};
+window.__yinFu={startGame:m=>startGame(m||'challenge'),endGame,store,LEVELS,getGame:()=>game,getActx:()=>actx,audioNow,
+  setMuted:v=>{muted=v;},pauseGame,resumeGame,prepareLevel,degreeOf,keyLabel,noteMidi,midiName,freqOfMidi,handleTap,
+  INSTRUMENTS,parseJianpu,allLevels,guitarPos,chordOf};
 </script>
 
 </body>
