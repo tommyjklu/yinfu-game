@@ -188,11 +188,38 @@
   #instStrip .key.black .lbl{color:#fff;bottom:5px;font-size:11px}
   #instStrip.guitar{background:repeating-linear-gradient(to bottom,transparent 0 11px,#c9a46a 11px 12px,transparent 12px 24px),#f6e3bf}
   #instStrip .dot{
-    position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;
+    position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;
     border:2px solid #5a4a42;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:9px;line-height:1.15;font-weight:bold;color:#5a4a42;cursor:pointer;
+    font-size:10px;line-height:1.15;font-weight:bold;color:#5a4a42;cursor:pointer;
   }
   #instStrip .dot.lit{background:#ffd97a}
+  #instStrip .dot.unused{opacity:.38}
+  #instStrip .kcap{
+    display:inline-block;margin-top:1px;padding:0 3px;font-size:10px;line-height:1.3;
+    background:#fff;border:1.5px solid #93826f;border-radius:3px;color:#5a4a42;font-weight:bold;
+  }
+  #instStrip .key.black .kcap{background:#7a6a5c;border-color:#fff;color:#fff}
+  .kcap.mode-desktop-only{display:none}
+  /* 键位设置面板 */
+  .keys-mask{position:fixed;inset:0;background:rgba(255,249,239,.94);display:none;align-items:center;justify-content:center;padding:16px;z-index:80}
+  .keys-mask.show{display:flex}
+  .keys-panel{width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+  .keys-tabs{display:flex;gap:6px;justify-content:center}
+  .keys-tabs .chip{font-size:14px;padding:6px 12px;border-width:2px}
+  .keys-help{font-size:13px;color:#8a7668;line-height:1.6;text-align:center}
+  .keys-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .keybind{
+    font-family:inherit;cursor:pointer;background:#fff9ef;border:2px solid #5a4a42;border-radius:8px;
+    padding:4px 8px;min-width:64px;text-align:center;color:#5a4a42;
+  }
+  .keybind .kc{display:block;font-size:15px;font-weight:bold;background:#eee3cc;border-radius:4px;margin-bottom:2px;padding:1px 4px}
+  .keybind .nn{display:block;font-size:11.5px;color:#93826f}
+  .keybind.capture{background:#fff3c9;border-color:#e0a800;animation:pulse 0.8s infinite}
+  .keybind.capture .kc{background:#fff;border-color:#e0a800}
+  .keybind.black{background:#5a4a42;color:#fff}
+  .keybind.black .nn{color:#d9cdbf}
+  .keybind.black .kc{background:#7a6a5c;color:#fff}
+  .keys-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
   /* 胜利 / 失败 */
   .great{
@@ -273,6 +300,43 @@
   }
   .custom-err{font-size:14px;color:#e05656;font-weight:bold;min-height:20px;text-align:center}
 
+  /* ---------- 节拍器 + 节奏水果 ---------- */
+  #screen-metronome{justify-content:flex-start;gap:10px;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  .metro-head{display:flex;gap:10px;align-items:center;width:100%;max-width:560px}
+  .metro-controls{display:flex;flex-direction:column;gap:8px;width:100%;max-width:560px;background:#fff;padding:8px 12px}
+  .metro-bpm{display:flex;align-items:center;justify-content:center;gap:12px}
+  .metro-num{display:flex;align-items:baseline;gap:6px;min-width:110px;justify-content:center}
+  .metro-num span{font-size:40px;font-weight:bold;color:#e0777a;line-height:1}
+  .metro-slider{width:100%;accent-color:#ff8a8a;height:26px}
+  .metro-sign{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .metro-sign .chip{font-size:13px;padding:5px 9px;border-width:2px}
+  .metro-stage{position:relative;width:170px;height:170px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;cursor:pointer;touch-action:none}
+  #metroPie{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+  .metro-emoji{position:relative;z-index:2;font-size:44px;line-height:1;transition:transform .08s}
+  .metro-emoji.bounce{transform:scale(1.35)}
+  .metro-beat{position:absolute;right:10px;bottom:6px;font-size:26px;font-weight:bold;color:#5a4a42;z-index:2}
+  .metro-hint{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:11px;color:#93826f;z-index:2;padding:2px}
+  #btnMetroStart{min-width:200px}
+  .fruit-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:560px;font-size:17px;font-weight:bold}
+  .fruit-title .chip{font-size:13px;padding:5px 10px;border-width:2px}
+  .metro-sign.dim{opacity:.35;pointer-events:none}
+  .fruit-list{width:100%;max-width:560px;flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px;-webkit-overflow-scrolling:touch}
+  .fruit-card{
+    display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px;cursor:pointer;font-family:inherit;text-align:left;
+    background:rgba(255,255,255,.75);border:3px solid transparent;border-radius:14px;color:#5a4a42;
+  }
+  .fruit-card.sel{background:#fff3c9;border-color:#ffd97a;color:#d19a3a}
+  .fruit-card svg.notation{width:84px;height:40px;flex:none}
+  .fruit-card svg.notation *{fill:#8a7668;stroke:#8a7668}
+  .fruit-card.sel svg.notation *{fill:#d19a3a;stroke:#d19a3a}
+  .fruit-card svg.pie{width:36px;height:36px;flex:none}
+  .fruit-name{flex:1;font-size:17px;font-weight:bold;line-height:1.15}
+  .fruit-name small{display:block;font-size:12px}
+  .fruit-emoji{font-size:24px;white-space:nowrap}
+  .metro-judge{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:16px;font-weight:bold;color:#7bc47f;z-index:3}
+
   @media (max-width:480px){
     .hud-box{font-size:15px;padding:6px 10px}
     .hud .btn-small{padding:6px 12px;font-size:15px}
@@ -329,6 +393,7 @@
   <div class="btn-row">
     <button id="btnDemo" class="btn btn-blue">🎧 听演示</button>
     <button id="btnPractice" class="btn btn-green">🎹 跟弹</button>
+    <button id="btnMetro" class="btn btn-pink">🎵 节拍器</button>
   </div>
 </div>
 
@@ -406,6 +471,34 @@
   <button id="btnShopBack" class="btn btn-blue">返回</button>
 </div>
 
+<!-- 节拍器 + 节奏水果 -->
+<div id="screen-metronome" class="screen">
+  <div class="metro-head">
+    <button id="btnMetroBack" class="btn btn-small">← 返回</button>
+    <div class="hud-box wobbly">🎵 节拍器</div>
+  </div>
+  <div class="metro-controls wobbly">
+    <div class="metro-bpm">
+      <button id="btnBpmDown" class="btn btn-small" title="慢 5">−5</button>
+      <div class="metro-num"><span id="metroBpm">100</span><small>BPM</small></div>
+      <button id="btnBpmUp" class="btn btn-small" title="快 5">＋5</button>
+    </div>
+    <input id="metroSlider" class="metro-slider" type="range" min="40" max="208" step="1" value="100" aria-label="速度">
+    <div class="metro-sign" id="metroSign">
+      <button class="chip" data-sig="2">2/4</button><button class="chip" data-sig="3">3/4</button><button class="chip sel" data-sig="4">4/4</button>
+    </div>
+  </div>
+  <div id="metroStage" class="metro-stage wobbly">
+    <svg id="metroPie" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div id="metroEmoji" class="metro-emoji">🎵</div>
+    <div id="metroBeat" class="metro-beat">1</div>
+    <div id="metroHint" class="metro-hint">点「开始」听滴答</div>
+  </div>
+  <button id="btnMetroStart" class="btn btn-big">▶ 开始</button>
+  <div class="fruit-title"><span>节奏水果 <small>· 点一个，跟着打拍子</small></span><button id="btnPlainMetro" class="chip" title="不选水果，只听滴答">🎵 只听滴答</button></div>
+  <div id="fruitList" class="fruit-list"></div>
+</div>
+
 <!-- 暂停遮罩 -->
 <div id="pauseMask">
   <div>⏸ 休息一下～</div>
@@ -413,7 +506,24 @@
 </div>
 
 <div id="toast" class="wobbly"></div>
-<span id="ver" title="版本号">v2.0</span>
+
+<!-- 键位设置面板 -->
+<div id="keysMask" class="keys-mask">
+  <div class="keys-panel wobbly">
+    <div class="custom-title">⌨️ 键盘键位</div>
+    <div class="keys-tabs" id="keysTabs">
+      <button class="chip" data-inst="piano">🎹 钢琴</button>
+      <button class="chip" data-inst="guitar">🎸 吉他</button>
+    </div>
+    <div class="keys-help">点下面的按键框，再按一个新键就能改绑。改的键被别的音占用时，两个键自动互换。<br>按键对应固定音高（像真钢琴），所有歌曲通用。</div>
+    <div id="keysGrid" class="keys-grid"></div>
+    <div class="keys-actions">
+      <button id="btnKeysReset" class="btn btn-small btn-pink">恢复默认</button>
+      <button id="btnKeysClose" class="btn btn-small btn-blue">关闭</button>
+    </div>
+  </div>
+</div>
+<span id="ver" title="版本号">v2.1</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -539,6 +649,19 @@ const APPROACH=1.8, LEAD=2.0, PERFECT=0.10, GOOD=0.25;   // 提前出现秒数 /
 const DEGREE_COLORS=['#ff8a8a','#ffb36b','#ffd97a','#8fd694','#8ab6ff','#c9a0ff','#ffa8c9']; // do re mi fa sol la si
 
 /* ---------------- 存档 ---------------- */
+// 电脑键盘默认键位：按键 → 音高(MIDI)。按音高固定映射，所有歌通用。
+// 钢琴：Z 行 = C4 起的八度（黑键在 S D G H J），Q 行 = C5 起的八度（黑键在数字键）
+// 吉他：Q 行从 C4 起、数字键是黑键，像指板从左到右
+// 第三个参数是 MIDI：60 = 中央 C(C4)，每 +1 升半音
+function defaultKeyMap(inst){
+  const m={};
+  const row=(base,keys)=>keys.forEach(([k,off])=>{m[k]=base+off;});
+  const whiteBlack=[['Q',0],['2',1],['W',2],['3',3],['E',4],['R',5],['5',6],['T',7],['6',8],['Y',9],['7',10],['U',11],['I',12],['9',13],['O',14],['0',15],['P',16]];
+  if(inst==='guitar'){ row(60,whiteBlack); return m; }
+  row(60,[['Z',0],['S',1],['X',2],['D',3],['C',4],['V',5],['G',6],['B',7],['H',8],['N',9],['J',10],['M',11]]);
+  row(72,whiteBlack);
+  return m;
+}
 function loadStore(){
   try{
     const raw=localStorage.getItem('yinFuGameSave');
@@ -546,10 +669,11 @@ function loadStore(){
       const s=JSON.parse(raw);
       return {coins:s.coins||0,owned:Array.isArray(s.owned)&&s.owned.length?s.owned:['twinkle'],selected:s.selected||'twinkle',
               muted:!!s.muted,expanded:!!s.expanded,custom:Array.isArray(s.custom)?s.custom:[],
-              instrument:(s.instrument==='guitar')?'guitar':'piano',easy:!!s.easy};
+              instrument:(s.instrument==='guitar')?'guitar':'piano',easy:!!s.easy,
+              keys:(s.keys&&typeof s.keys==='object')?s.keys:{}};
     }
   }catch(e){}
-  return {coins:0,owned:['twinkle'],selected:'twinkle',expanded:false,custom:[],instrument:'piano',easy:false};
+  return {coins:0,owned:['twinkle'],selected:'twinkle',expanded:false,custom:[],instrument:'piano',easy:false,keys:{}};
 }
 const store=loadStore();
 function saveStore(){try{localStorage.setItem('yinFuGameSave',JSON.stringify(store));}catch(e){}}
@@ -566,6 +690,10 @@ const el={
   searchMask:$('searchMask'),searchInput:$('searchInput'),searchResults:$('searchResults'),
   customMask:$('customMask'),customName:$('customName'),customNotes:$('customNotes'),customBpm:$('customBpm'),
   customErr:$('customErr'),presetBtns:$('presetBtns'),
+  metroBpm:$('metroBpm'),metroSlider:$('metroSlider'),metroSign:$('metroSign'),metroStage:$('metroStage'),
+  metroPie:$('metroPie'),metroEmoji:$('metroEmoji'),metroBeat:$('metroBeat'),metroHint:$('metroHint'),
+  fruitList:$('fruitList'),btnMetroStart:$('btnMetroStart'),
+  keysMask:$('keysMask'),keysGrid:$('keysGrid'),keysTabs:$('keysTabs'),
 };
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
@@ -705,6 +833,12 @@ function renderInstPicker(){
   easy.title='开着时点哪里都算命中，适合小一点的孩子';
   easy.addEventListener('click',()=>{store.easy=!store.easy;saveStore();renderStart();toast(store.easy?'简易模式已开：点哪都算对':'简易模式已关：要点对琴键');});
   box.appendChild(easy);
+  const kb=document.createElement('button');
+  kb.className='inst-btn easy-toggle';
+  kb.textContent='⌨️ 键位';
+  kb.title='设置电脑键盘按键对应（钢琴 / 吉他分开设置）';
+  kb.addEventListener('click',()=>openKeysPanel(curInst()));
+  box.appendChild(kb);
 }
 function renderStart(){
   el.coins.textContent=store.coins;
@@ -1023,7 +1157,7 @@ function updateStrip(){
     }
     game.curTok=cur;
   }
-  const c=cur>=0?game.tokens[cur].center:0;
+  const c=cur>=0?game.tokens[cur].center:(game.tokens[0]?game.tokens[0].center:0);
   el.scoreInner.style.transform='translate3d('+(el.scoreStrip.clientWidth/2-c)+'px,0,0)';
 }
 
@@ -1043,14 +1177,16 @@ function buildInstrument(){
   const lv=game.level,strip=el.instStrip;strip.innerHTML='';
   const guitar=curInst()==='guitar';
   strip.className='inst-strip wobbly '+(guitar?'guitar':'piano');
-  const lw=game.laneW;
+  const lw=game.laneW,km=effectiveKeyMap(curInst());
   lv.lanes.forEach((m,i)=>{
     const d=document.createElement('div'),deg=degreeOf(midiName(m),lv),used=lv.melody.some(n=>noteMidi(n)===m);
+    const kc=used?keyForLane(m,lv.lanes,km):'';
     if(guitar){
-      const p=guitarPos(m);d.className='dot';d.innerHTML=p.s+'弦<br>'+p.f+'品';
+      const p=guitarPos(m);d.className='dot'+(used?'':' unused');d.innerHTML=p.s+'弦'+p.f+'品'+(kc?'<span class="kcap">'+kc+'</span>':'');
       d.style.left=(i*lw+lw/2)+'px';
     }else{
-      d.className='key'+(isBlack(m)?' black':'');d.innerHTML=used?'<span class="lbl">'+(deg.acc?'♯':'')+deg.deg+'</span>':'';
+      d.className='key'+(isBlack(m)?' black':'');
+      d.innerHTML=used?'<span class="lbl">'+(deg.acc?'♯':'')+deg.deg+(kc?'<span class="kcap">'+kc+'</span>':'')+'</span>':'';
       d.style.left=(i*lw)+'px';d.style.width=lw+'px';
     }
     d.dataset.lane=i;
@@ -1263,12 +1399,296 @@ el.instStrip.addEventListener('pointerdown',e=>{
   const p=e.target.closest('[data-lane]');if(p)handleTap(+p.dataset.lane);
 });
 // 电脑键盘：a s d f g h j k l ; 对应从左到右的键
-const KEY_LANES='asdfghjkl;';
+// 键盘：按键 → 音高 → 轨道。曲子里没有的音也能响（自由弹奏）。e.repeat 忽略，防止长按连发。
+function effectiveKeyMap(inst){
+  return Object.assign({},defaultKeyMap(inst),(store.keys&&store.keys[inst])||{});
+}
+function keyFromEvent(e){
+  if(e.key.length===1)return e.key.toUpperCase();
+  return null;
+}
+// 一个键最终落到哪条轨道：先找它自己的音高；这首歌没有，就找同名音的高/低八度（近的优先）。返回 -1 = 落不到任何轨道
+function keyToLane(key,lanes,km){
+  if(!(key in km))return -1;
+  const q=km[key];let lane=lanes.indexOf(q);
+  for(let o=1;lane<0&&o<4;o++){
+    if(lanes.indexOf(q-o*12)>=0)lane=lanes.indexOf(q-o*12);
+    else if(lanes.indexOf(q+o*12)>=0)lane=lanes.indexOf(q+o*12);
+  }
+  return lane;
+}
+// 反查：哪条轨道上该显示哪个键（和 keyToLane 用同一规则，保证"标什么键就按什么键"）
+function keyForLane(pitch,lanes,km){
+  const keys=Object.keys(km);
+  // 自己音高直接绑定的键优先
+  for(const k of keys){if(km[k]===pitch)return k;}
+  for(const k of keys){if(keyToLane(k,lanes,km)===lanes.indexOf(pitch)&&lanes.indexOf(km[k])<0)return k;}
+  return '';
+}
 document.addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  // 输入框/编辑器里不拦
+  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(document.querySelector('.search-mask.show,.keys-mask.show'))return;   // 面板开着时交给面板（如键位捕获）
+  const k=keyFromEvent(e);
+  if(!k)return;
   if(!game||game.over||!$('screen-game').classList.contains('active'))return;
-  const i=KEY_LANES.indexOf(e.key);
-  if(i>=0&&i<game.level.lanes.length){e.preventDefault();handleTap(i);}
+  const km=effectiveKeyMap(curInst());
+  if(!(k in km))return;
+  e.preventDefault();
+  const lane=keyToLane(k,game.level.lanes,km);
+  if(lane>=0)handleTap(lane);
+  else{INSTRUMENTS[curInst()].play(freqOfMidi(km[k]),0,0.6);}   // 自由弹奏：这首歌没用到的音照样响
 });
+
+/* ---------------- 键位设置面板 ---------------- */
+const keysPanel={inst:'piano',capture:null};
+const KEYS_RANGE=[48,83];   // 面板里能绑的音高范围：C3 – B5
+function openKeysPanel(inst){
+  keysPanel.inst=INSTRUMENTS[inst]&&!INSTRUMENTS[inst].disabled?inst:curInst();
+  keysPanel.capture=null;
+  el.keysMask.classList.add('show');
+  renderKeysPanel();
+}
+function closeKeysPanel(){
+  keysPanel.capture=null;
+  el.keysMask.classList.remove('show');
+  if(game)buildInstrument();   // 游戏中的琴键字母跟着刷新
+}
+function renderKeysPanel(){
+  el.keysTabs.querySelectorAll('[data-inst]').forEach(b=>b.classList.toggle('sel',b.dataset.inst===keysPanel.inst));
+  const inst=keysPanel.inst,km=effectiveKeyMap(inst),lv=prepareLevel(findLevel(store.selected));
+  const pitchKeys={};Object.keys(km).forEach(k=>{const p=km[k];if(pitchKeys[p]==null)pitchKeys[p]=k;});
+  el.keysGrid.innerHTML='';
+  for(let p=KEYS_RANGE[0];p<=KEYS_RANGE[1];p++){
+    const b=document.createElement('button');
+    b.className='keybind'+(keysPanel.capture===p?' capture':'')+(isBlack(p)?' black':'');
+    const deg=degreeOf(midiName(p),lv);
+    b.innerHTML='<span class="kc">'+(pitchKeys[p]||'—')+'</span><span class="nn">'+midiName(p)+' <small>'+(deg.acc?'♯':'')+deg.deg+'</small></span>';
+    b.addEventListener('click',()=>{keysPanel.capture=(keysPanel.capture===p?null:p);renderKeysPanel();});
+    el.keysGrid.appendChild(b);
+  }
+}
+// 捕获按键：面板开着时，所有按键先到这里
+document.addEventListener('keydown',e=>{
+  if(!el.keysMask.classList.contains('show'))return;
+  e.preventDefault();e.stopPropagation();
+  if(e.key==='Escape'){keysPanel.capture=null;renderKeysPanel();return;}
+  const k=keyFromEvent(e);
+  if(!k||keysPanel.capture==null)return;
+  const inst=keysPanel.inst,pitch=keysPanel.capture,km=effectiveKeyMap(inst);
+  // 这个键现在绑着别的音 → 那个音改用被编辑音原来的键（互换）；被编辑音原来没键 → 那个音变成没键
+  const victim=(k in km&&km[k]!==pitch)?km[k]:null;
+  let oldKey=null;for(const kk in km){if(km[kk]===pitch){oldKey=kk;break;}}
+  if(k in km)delete km[k];
+  if(oldKey&&oldKey!==k){delete km[oldKey];if(victim!=null)km[oldKey]=victim;}
+  km[k]=pitch;
+  store.keys[inst]=km;saveStore();
+  keysPanel.capture=null;renderKeysPanel();
+  if(game)buildInstrument();
+  toast(midiName(pitch)+' → 键 '+k+(victim!=null?'（和 '+midiName(victim)+' 互换）':''));
+},true);
+el.keysTabs.querySelectorAll('[data-inst]').forEach(b=>b.addEventListener('click',()=>{keysPanel.inst=b.dataset.inst;keysPanel.capture=null;renderKeysPanel();}));
+$('btnKeysReset').addEventListener('click',()=>{
+  delete store.keys[keysPanel.inst];saveStore();keysPanel.capture=null;renderKeysPanel();
+  if(game)buildInstrument();
+  toast(INSTRUMENTS[keysPanel.inst].label+' 键位已恢复默认');
+});
+$('btnKeysClose').addEventListener('click',closeKeysPanel);
+el.keysMask.addEventListener('click',e=>{if(e.target===el.keysMask)closeKeysPanel();});
+
+/* =====================================================================
+   节拍器 + 节奏水果
+   水果记法（按截图）：每个音的拍数。Watermelon 四个十六分各 ¼ 拍，Lemon 四分音符 1 拍……
+   ===================================================================== */
+const FRUITS=[
+  {id:'watermelon',name:'Watermelon',emoji:'🍉',dur:[.25,.25,.25,.25],desc:'4 个十六分音符 · 每个音 ¼ 拍'},
+  {id:'blueberry',name:'Blueberry',emoji:'🫐',dur:[.5,.25,.25],desc:'八分 + 两个十六分 · ½ ¼ ¼ 拍'},
+  {id:'coconut',name:'Coconut',emoji:'🥥',dur:[.25,.25,.5],desc:'两个十六分 + 八分 · ¼ ¼ ½ 拍'},
+  {id:'mango',name:'Mango',emoji:'🥭',dur:[.75,.25],desc:'附点八分 + 十六分 · ¾ ¼ 拍'},
+  {id:'coconut_lemon',name:'Coconut Lemon',emoji:'🥥🍋',dur:[.25,.25,.5,1],desc:'两拍组合 · ¼ ¼ ½ 1 拍'},
+  {id:'watermelon_lemon',name:'Watermelon Lemon',emoji:'🍉🍋',dur:[.25,.25,.25,.25,1],desc:'两拍组合 · ¼ ¼ ¼ ¼ 1 拍'},
+  {id:'lemon',name:'Lemon',emoji:'🍋',dur:[1],desc:'四分音符 · 1 拍'},
+  {id:'banana',name:'Banana',emoji:'🍌',dur:[1/3,1/3,1/3],desc:'三连音 · 每个音 ⅓ 拍'},
+];
+// 音符符号：符头 + 符干 + 符杠（十六分双杠、八分单杠）、附点、三连音记号
+function notationSVG(dur){
+  const n=dur.length,step=n>4?16:22,x0=n>4?8:16,hy=30,sy=8;let g='';
+  const triplet=Math.abs(dur[0]-1/3)<0.01;
+  const xs=dur.map((_,i)=>x0+i*step);
+  // 符杠：相邻两个都是不到一拍的音就连单杠；两个都是十六分就连双杠
+  for(let i=0;i<n-1;i++){
+    if(dur[i]<1&&dur[i+1]<1)g+='<rect x="'+(xs[i]+5)+'" y="'+sy+'" width="'+step+'" height="3" rx="1.5"/>';
+    if(dur[i]<=0.26&&dur[i+1]<=0.26)g+='<rect x="'+(xs[i]+5)+'" y="'+(sy+6)+'" width="'+step+'" height="3" rx="1.5"/>';
+  }
+  for(let i=0;i<n;i++){
+    const x=xs[i];
+    g+='<ellipse cx="'+x+'" cy="'+hy+'" rx="6" ry="4.5" transform="rotate(-20 '+x+' '+hy+')"/><rect x="'+(x+5)+'" y="'+sy+'" width="2.4" height="'+(hy-sy)+'" rx="1"/>';
+    if(Math.abs(dur[i]-0.75)<0.01)g+='<circle cx="'+(x+11)+'" cy="'+(hy-3)+'" r="2"/>';
+    if(dur[i]<1&&i===n-1&&n===1)g+='<path d="M'+(x+7.4)+' '+sy+' q8 3 6 14" fill="none" stroke-width="2.4"/>';
+  }
+  if(triplet)g+='<text x="'+(x0+step)+'" y="7" text-anchor="middle" font-size="11" font-weight="bold" stroke="none">3</text>';
+  const w=x0*2+(n-1)*step+14;
+  return '<svg class="notation" viewBox="0 0 '+w+' 40" aria-hidden="true">'+g+'</svg>';
+}
+// 饼图：按每个音的时值切分；progress = 当前这一块已经扫过的比例（0-1），不传则只画线
+function pieSVG(dur,progress){
+  const total=dur.reduce((a,b)=>a+b,0),cx=50,cy=50,r=44;let g='';
+  const pt=a=>{const t=(a-90)*Math.PI/180;return (cx+r*Math.cos(t)).toFixed(2)+' '+(cy+r*Math.sin(t)).toFixed(2);};
+  if(progress!=null){
+    const idx=progress.idx,frac=Math.max(0.005,Math.min(1,progress.frac));
+    let a0=0;for(let i=0;i<idx;i++)a0+=dur[i]/total*360;
+    const a1=a0+dur[idx]/total*360*frac,sweep=a1-a0;
+    if(sweep>=359.9)g+='<circle cx="50" cy="50" r="44" fill="#ffe27a" stroke="none"/>';
+    else g+='<path d="M50 50 L'+pt(a0)+' A44 44 0 '+(sweep>180?1:0)+' 1 '+pt(a1)+' Z" fill="#ffe27a" stroke="none"/>';
+  }
+  let acc=0;
+  for(let i=0;i<dur.length;i++){acc+=dur[i];g+='<line x1="50" y1="50" x2="'+pt(acc/total*360).split(' ')[0]+'" y2="'+pt(acc/total*360).split(' ')[1]+'" stroke="#9a8a7c" stroke-width="1.6"/>';}
+  return '<svg class="pie" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#eee6da" stroke="#9a8a7c" stroke-width="2"/>'+g+'</svg>';
+}
+// 大饼图：静态部分只建一次，每帧只改扇形路径（避免 60 次/秒重建 SVG）
+function piePt(a){const t=(a-90)*Math.PI/180;return (50+44*Math.cos(t)).toFixed(2)+' '+(50+44*Math.sin(t)).toFixed(2);}
+function wedgePath(dur,idx,frac){
+  const total=dur.reduce((a,b)=>a+b,0);let a0=0;for(let i=0;i<idx;i++)a0+=dur[i]/total*360;
+  const a1=a0+dur[idx]/total*360*Math.max(0.004,Math.min(1,frac)),sweep=a1-a0;
+  if(sweep>=359.9)return 'M50 6 A44 44 0 1 1 49.9 6 Z';
+  return 'M50 50 L'+piePt(a0)+' A44 44 0 '+(sweep>180?1:0)+' 1 '+piePt(a1)+' Z';
+}
+function buildStagePie(dur){
+  const total=dur.reduce((a,b)=>a+b,0);let g='',acc=0;
+  for(let i=0;i<dur.length;i++){acc+=dur[i];const p=piePt(acc/total*360).split(' ');g+='<line x1="50" y1="50" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#9a8a7c" stroke-width="1.6"/>';}
+  el.metroPie.innerHTML='<circle cx="50" cy="50" r="44" fill="#eee6da" stroke="#9a8a7c" stroke-width="2"/><path id="metroWedge" fill="#ffe27a" stroke="none" d=""/><g fill="none">'+g+'</g>';
+  metro.pieDur=dur;
+}
+function updateStagePie(idx,frac){
+  const w=$('metroWedge');if(w)w.setAttribute('d',wedgePath(metro.pieDur,idx,frac));
+}
+const metro={on:false,bpm:100,sig:4,fruit:null,clock:null,t0:0,nextIdx:0,timer:0,vtimer:0,raf:0,curKey:'',judged:{},times:[],pieDur:[1]};
+// 当前循环的 onset 列表：拍位置 + 是否重音；拍长由 bpm 决定
+function metroOnsets(){
+  if(metro.fruit){const d=metro.fruit.dur;let b=0;return d.map((x,i)=>{const o={beat:b,accent:i===0,idx:i};b+=x;return o;});}
+  const o=[];for(let i=0;i<metro.sig;i++)o.push({beat:i,accent:i===0,idx:i});return o;
+}
+function metroLoopBeats(){return metro.fruit?metro.fruit.dur.reduce((a,b)=>a+b,0):metro.sig;}
+function metroBeatSec(){return 60/metro.bpm;}
+// when：距现在几秒响（交给音频时钟精确调度，而不是调用时立刻响）
+function metroClick(accent,when){
+  playTone(accent?1500:1000,0.05,'sine',accent?0.22:0.16,when);
+  playTone(accent?3000:2000,0.03,'triangle',0.05,when);
+}
+function metroSchedule(){
+  if(!metro.on)return;
+  const now=metro.clock(),on=metroOnsets(),lb=metroLoopBeats(),bs=metroBeatSec(),loop=lb*bs;
+  while(true){
+    const k=metro.nextIdx,onset=on[k%on.length],loopN=Math.floor(k/on.length);
+    const t=metro.t0+loopN*loop+onset.beat*bs-now;
+    if(t>0.12)break;
+    if(t>=-0.05){
+      metroClick(onset.accent,Math.max(0,t));
+      metro.times.push(now+Math.max(0,t));if(metro.times.length>64)metro.times.shift();   // 供测试/调试核对间隔
+    }
+    metro.nextIdx++;
+  }
+}
+function metroVisual(){
+  if(!metro.on)return;
+  const now=metro.clock(),on=metroOnsets(),lb=metroLoopBeats(),bs=metroBeatSec(),loop=lb*bs;
+  const pos=((now-metro.t0)%loop+loop)%loop,loopN=Math.floor((now-metro.t0)/loop);
+  let idx=0;for(let i=0;i<on.length;i++){if(on[i].beat*bs<=pos+1e-6)idx=i;}
+  const start=on[idx].beat*bs,next=idx<on.length-1?on[idx+1].beat*bs:loop;
+  const frac=(pos-start)/Math.max(1e-6,next-start);
+  const key=loopN+':'+idx;
+  if(key!==metro.curKey){
+    metro.curKey=key;
+    const e=el.metroEmoji;e.classList.remove('bounce');void e.offsetWidth;e.classList.add('bounce');
+  }
+  updateStagePie(idx,frac);
+  el.metroBeat.textContent=(idx+1)+'/'+on.length;
+}
+function metroStart(){
+  ensureAudio();if(metro.on)return;
+  metro.on=true;metro.clock=pickClock();metro.t0=metro.clock()+0.2;metro.nextIdx=0;metro.curKey='';metro.judged={};metro.bs=metroBeatSec();metro.times=[];
+  buildStagePie(metro.fruit?metro.fruit.dur:Array(metro.sig).fill(1));
+  metro.timer=setInterval(metroSchedule,25);
+  metro.vtimer=setInterval(metroVisual,16);
+  metro.raf=requestAnimationFrame(function tick(){if(!metro.on)return;metroVisual();metro.raf=requestAnimationFrame(tick);});
+  el.btnMetroStart.textContent='■ 停止';el.metroHint.textContent=metro.fruit?'点圆圈跟着打拍子':'跟着滴答点点头';
+}
+function metroStop(){
+  if(!metro.on)return;
+  metro.on=false;clearInterval(metro.timer);clearInterval(metro.vtimer);cancelAnimationFrame(metro.raf);
+  el.btnMetroStart.textContent='▶ 开始';el.metroHint.textContent='点「开始」听滴答';
+}
+// 变速不断拍：保持当前在循环里的位置，按新拍长重算起点和下一个音
+function metroSetBpm(v){
+  metro.bpm=Math.max(40,Math.min(208,Math.round(v)));
+  el.metroBpm.textContent=metro.bpm;el.metroSlider.value=metro.bpm;
+  if(!metro.on)return;
+  const now=metro.clock(),on=metroOnsets(),lb=metroLoopBeats(),bs=metroBeatSec();
+  const beatPos=(now-metro.t0)/(metro.bs||bs),posInLoop=((beatPos%lb)+lb)%lb;
+  let idx=on.findIndex(o=>o.beat>posInLoop+1e-6);if(idx<0)idx=on.length;
+  metro.dbg={now:+now.toFixed(3),t0Old:+metro.t0.toFixed(3),bsOld:metro.bs,beatPos:+beatPos.toFixed(3),posInLoop:+posInLoop.toFixed(3),idx,t0New:+(now-posInLoop*bs).toFixed(3)};
+  metro.t0=now-posInLoop*bs;metro.nextIdx=idx;metro.bs=bs;
+}
+function selectFruit(f){
+  metro.fruit=f;el.metroSign.classList.add('dim');
+  [...el.fruitList.children].forEach(c=>c.classList.toggle('sel',f&&c.dataset.id===f.id));
+  el.metroEmoji.textContent=f?f.emoji:'🎵';
+  el.metroHint.textContent=f.desc;
+  // 读一遍水果名（有的浏览器不支持语音就跳过）
+  try{if(window.speechSynthesis&&f){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(f.name);u.lang='en-US';u.rate=0.9;speechSynthesis.speak(u);}}catch(e){}
+  if(metro.on)metroStop();
+  metroStart();
+}
+function selectPlain(){
+  metro.fruit=null;el.metroSign.classList.remove('dim');
+  [...el.fruitList.children].forEach(c=>c.classList.remove('sel'));
+  el.metroEmoji.textContent='🎵';el.metroHint.textContent='点「开始」听滴答';
+  if(metro.on)metroStop();
+  buildStagePie(Array(metro.sig).fill(1));
+}
+function openMetronome(){
+  showScreen('screen-metronome');
+  if(!el.fruitList.children.length){
+    for(const f of FRUITS){
+      const c=document.createElement('button');c.className='fruit-card';c.dataset.id=f.id;
+      c.innerHTML=notationSVG(f.dur)+pieSVG(f.dur,null)+'<span class="fruit-name">'+f.name+'<small>'+f.desc+'</small></span><span class="fruit-emoji">'+f.emoji+'</span>';
+      c.addEventListener('click',()=>selectFruit(f));
+      el.fruitList.appendChild(c);
+    }
+  }
+  selectPlain();
+}
+// 跟着打：点大圆圈，和最近的 onset 比（d>0 = 这个音已经响过了 = 点晚了）
+el.metroStage.addEventListener('pointerdown',()=>{
+  if(!metro.on)return;
+  const now=metro.clock(),on=metroOnsets(),bs=metroBeatSec(),loop=metroLoopBeats()*bs;
+  const pos=((now-metro.t0)%loop+loop)%loop,loopN=Math.floor((now-metro.t0)/loop);
+  let best=null,bd=1e9;
+  // 每个音既算本循环里的，也算"下一循环里的同一个音"，这样快到循环末尾时能判出"早了"
+  on.forEach((o,i)=>{
+    [0,loop].forEach(off=>{const d=pos-(o.beat*bs+off);if(Math.abs(d)<bd){bd=Math.abs(d);best={i,d,loopN:d<0?loopN+1:loopN};}});
+  });
+  if(!best||metro.judged[best.loopN+':'+best.i])return;
+  metro.judged[best.loopN+':'+best.i]=1;
+  const ok=bd<=0.1,good=bd<=0.25;
+  const j=document.createElement('div');j.className='metro-judge';
+  j.textContent=ok?'完美!':(good?'不错':(best.d>0?'晚了':'早了'));
+  j.style.color=ok?'#7bc47f':good?'#d19a3a':'#e05656';
+  el.metroStage.appendChild(j);setTimeout(()=>j.remove(),500);
+});
+$('btnMetro').addEventListener('click',openMetronome);
+$('btnMetroBack').addEventListener('click',()=>{metroStop();showScreen('screen-start');});
+el.btnMetroStart.addEventListener('click',()=>{metro.on?metroStop():metroStart();});
+$('btnBpmDown').addEventListener('click',()=>metroSetBpm(metro.bpm-5));
+$('btnBpmUp').addEventListener('click',()=>metroSetBpm(metro.bpm+5));
+el.metroSlider.addEventListener('input',e=>metroSetBpm(+e.target.value));
+el.metroSign.querySelectorAll('[data-sig]').forEach(b=>b.addEventListener('click',()=>{
+  metro.sig=+b.dataset.sig;selectPlain();
+  el.metroSign.querySelectorAll('[data-sig]').forEach(x=>x.classList.toggle('sel',x===b));
+}));
+$('btnPlainMetro').addEventListener('click',()=>{selectPlain();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)metroStop();});
 
 /* ---------- 按钮与初始化 ---------- */
 $('btnStart').addEventListener('click',()=>startGame('challenge'));
@@ -1326,7 +1746,9 @@ renderStart();
 // 供自动化测试使用
 window.__yinFu={startGame:m=>startGame(m||'challenge'),endGame,store,LEVELS,getGame:()=>game,getActx:()=>actx,audioNow,
   setMuted:v=>{muted=v;},pauseGame,resumeGame,prepareLevel,degreeOf,keyLabel,noteMidi,midiName,freqOfMidi,handleTap,
-  INSTRUMENTS,parseJianpu,allLevels,guitarPos,chordOf};
+  INSTRUMENTS,parseJianpu,allLevels,guitarPos,chordOf,
+  metro,metroStart,metroStop,metroSetBpm,selectFruit,selectPlain,openMetronome,FRUITS,notationSVG,pieSVG,
+  defaultKeyMap,effectiveKeyMap,openKeysPanel,closeKeysPanel,keysPanel,curInst,keyToLane,keyForLane};
 </script>
 
 </body>
