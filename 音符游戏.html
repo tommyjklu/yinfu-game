@@ -136,8 +136,8 @@
   body[data-mode="demo"] #hudMode,body[data-mode="practice"] #hudMode{display:block}
   .song-info{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:560px;padding:4px 14px;font-size:15px;font-weight:bold;background:#fff;white-space:nowrap}
   .combo{color:#e0777a;font-size:14px}
-  #scoreStrip{position:relative;width:100%;max-width:560px;height:46px;overflow:hidden;background:rgba(255,255,255,.72)}
-  #scoreInner{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:5px;padding:0 50%;white-space:nowrap;will-change:transform}
+  #scoreStrip,#readStrip{position:relative;width:100%;max-width:560px;height:46px;overflow:hidden;background:rgba(255,255,255,.72)}
+  #scoreInner,#readInner{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:5px;padding:0 50%;white-space:nowrap;will-change:transform}
   .jp{position:relative;display:inline-flex;align-items:baseline;font-size:20px;font-weight:bold;color:#5a4a42;opacity:.42;transition:opacity .1s}
   .jp .u{position:relative;top:1px}
   .jp .u.u1{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
@@ -337,6 +337,61 @@
   .fruit-emoji{font-size:24px;white-space:nowrap}
   .metro-judge{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:16px;font-weight:bold;color:#7bc47f;z-index:3}
 
+
+  /* ---------- 认谱：旋律 / 节奏 / 节拍 三层拆解 ---------- */
+  #screen-reading{justify-content:flex-start;gap:10px;overflow:hidden;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  /* 固定高度的块不许被 flex 压扁，放不下时只让底部的小课堂列表自己滚动 */
+  #screen-reading>.metro-head,#screen-reading>.song-info,#readStrip,#screen-reading>.layers,#screen-reading>.read-controls,#screen-reading .read-stage,#screen-reading>.fruit-title{flex:none}
+  #readStrip{height:60px}
+  #readInner{gap:4px}
+  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:560px}
+  .layer-btn{
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;font-family:inherit;cursor:pointer;
+    background:rgba(255,255,255,.7);border:3px solid #d8cfc3;border-radius:16px;color:#93826f;transition:transform .08s;
+  }
+  .layer-btn b{font-size:17px}
+  .layer-btn small{font-size:12px}
+  .layer-btn.sel{transform:translateY(-2px);color:#5a4a42}
+  .layer-btn[data-layer="melody"].sel{background:#ffe3e3;border-color:#e0777a}
+  .layer-btn[data-layer="rhythm"].sel{background:#ffe9c9;border-color:#e8a24a}
+  .layer-btn[data-layer="beat"].sel{background:#dff0e1;border-color:#7bc47f}
+  .read-controls{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;background:#fff;padding:8px 12px}
+  .read-speed{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#5a4a42;text-align:center}
+  .read-speed input{width:100%;accent-color:#ff8a8a;height:24px}
+  #btnReadPlay{min-width:120px;font-size:20px;padding:12px 20px}
+  .read-stage{
+    position:relative;width:100%;max-width:560px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    background:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;
+  }
+  .read-big{font-size:56px;font-weight:bold;line-height:1.1;color:var(--c,#5a4a42);min-height:62px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+  .read-big.bounce{animation:rbPop .18s ease-out}
+  @keyframes rbPop{from{transform:scale(1.22)}to{transform:scale(1)}}
+  .read-big sup.acc{font-size:.5em}
+  .read-big .sol{font-size:.5em;margin-left:14px;color:#5a4a42}
+  .read-big.demo{font-size:34px;gap:2px}
+  .read-big .part{display:inline-flex;flex-direction:column;align-items:center;margin:0 5px;border-radius:10px;padding:0 4px;vertical-align:top}
+  .read-big .part .n{display:block;white-space:nowrap;line-height:1.15}
+  .read-big .part small{font-size:.36em;font-weight:normal;color:#93826f;white-space:nowrap;margin-top:4px;line-height:1.1}
+  .read-big .part.hl{color:#e0777a;background:#fff3c9}
+  .read-big u{text-decoration-thickness:3px;text-underline-offset:3px}
+  .read-big u.d{text-decoration:underline double;text-decoration-thickness:2px;text-underline-offset:2px}
+  .read-sub{font-size:17px;font-weight:bold;color:#5a4a42;min-height:22px;text-align:center;padding:0 8px}
+  .read-hint{font-size:12px;color:#93826f;text-align:center;padding:0 8px}
+  .read-lessons{width:100%;max-width:560px;flex:1 1 auto;min-height:56px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px;-webkit-overflow-scrolling:touch}
+  .lesson-card{display:block;width:100%;padding:7px 12px;text-align:left;font-family:inherit;cursor:pointer;
+    background:rgba(255,255,255,.75);border:3px solid transparent;border-radius:14px;color:#5a4a42}
+  .lesson-card b{font-size:15px}
+  .lesson-card small{display:block;font-size:12px;color:#93826f;margin-top:2px}
+  .lesson-card.playing{background:#fff3c9;border-color:#ffd97a}
+  .jp.rb{flex-direction:column;align-items:center;padding:0 2px;font-size:16px;line-height:1.1}
+  .jp.rb.cur{transform:scale(1.18)}
+  .jp.rb .xs{display:flex;align-items:baseline;gap:1px}
+  .jp.rb .x.hold{opacity:.6;font-weight:normal}
+  .jp.rb .fr{font-size:11px;font-weight:normal;color:#93826f;margin-top:1px;white-space:nowrap}
+  .jp.bb{min-width:26px;justify-content:center}
+
   @media (max-width:480px){
     .hud-box{font-size:15px;padding:6px 10px}
     .hud .btn-small{padding:6px 12px;font-size:15px}
@@ -344,10 +399,32 @@
     .btn{font-size:19px;padding:12px 26px}
     .song-info{font-size:13px;padding:3px 10px}
     #scoreStrip{height:40px}
+    #readStrip{height:54px}
+    .jp.rb{font-size:14px}
+    .read-big{font-size:46px}
+    .read-big .sol{margin-left:10px}
+    .read-stage{min-height:132px}
+    #screen-reading .metro-head .btn-small{padding:8px 12px}
     .jp{font-size:17px}
     #screen-start .btn-row{width:100%;max-width:340px;gap:10px}
     #screen-start .btn-big{flex:1 0 100%}
     #screen-start .btn{flex:1;font-size:17px;padding:11px 10px}
+  }
+  /* 矮屏（iPhone SE 一类，568 高）：认谱页整体更紧凑 */
+  @media (max-height:620px){
+    #screen-reading{gap:7px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+    #screen-reading .read-stage{min-height:104px}
+    #screen-reading .read-big{font-size:40px;min-height:46px}
+    #screen-reading .read-controls{padding:5px 10px}
+    #btnReadPlay{font-size:18px;padding:9px 16px}
+    #screen-reading .layer-btn{padding:5px 4px}
+    #screen-reading .layer-btn b{font-size:16px}
+    #screen-reading .layer-btn small{font-size:11px}
+    #screen-reading .metro-head .hud-box{font-size:15px;padding:6px 10px}
+    #screen-reading .metro-head .btn-small{padding:6px 12px;font-size:15px}
+    #screen-reading .fruit-title{font-size:15px}
+    #screen-reading .read-big.demo{font-size:30px}
+    #screen-reading .read-sub{font-size:15px}
   }
   @media (max-width:360px){
     .hud-box{font-size:13px;padding:5px 7px}
@@ -393,7 +470,10 @@
   <div class="btn-row">
     <button id="btnDemo" class="btn btn-blue">🎧 听演示</button>
     <button id="btnPractice" class="btn btn-green">🎹 跟弹</button>
+  </div>
+  <div class="btn-row">
     <button id="btnMetro" class="btn btn-pink">🎵 节拍器</button>
+    <button id="btnReading" class="btn btn-green">📚 认谱</button>
   </div>
 </div>
 
@@ -499,6 +579,32 @@
   <div id="fruitList" class="fruit-list"></div>
 </div>
 
+<!-- 认谱：旋律 / 节奏 / 节拍 三层拆解 + 读谱小课堂 -->
+<div id="screen-reading" class="screen">
+  <div class="metro-head">
+    <button id="btnReadBack" class="btn btn-small">← 返回</button>
+    <div class="hud-box wobbly">📚 认谱</div>
+  </div>
+  <div class="song-info wobbly"><span id="readSongInfo"></span></div>
+  <div id="readStrip" class="wobbly"><div id="readInner"></div></div>
+  <div id="layerToggles" class="layers">
+    <button class="layer-btn sel" data-layer="melody"><b>🎵 旋律</b><small>唱什么音</small></button>
+    <button class="layer-btn" data-layer="rhythm"><b>👏 节奏</b><small>长短怎么打</small></button>
+    <button class="layer-btn" data-layer="beat"><b>🥁 节拍</b><small>稳稳的滴答</small></button>
+  </div>
+  <div class="read-controls wobbly">
+    <button id="btnReadPlay" class="btn btn-big">▶ 播放</button>
+    <div class="read-speed"><input id="readSpeed" type="range" min="25" max="100" step="5" value="60" aria-label="速度"><span id="readSpeedLabel">速度 60%</span></div>
+  </div>
+  <div id="readStage" class="read-stage wobbly">
+    <div id="readBig" class="read-big">🎵</div>
+    <div id="readSub" class="read-sub"></div>
+    <div id="readHint" class="read-hint">三层随便组合，只留一层就是单独学那一层</div>
+  </div>
+  <div class="fruit-title"><span>读谱小课堂 <small>· 点一条听例子</small></span></div>
+  <div id="readLessons" class="read-lessons"></div>
+</div>
+
 <!-- 暂停遮罩 -->
 <div id="pauseMask">
   <div>⏸ 休息一下～</div>
@@ -523,7 +629,7 @@
     </div>
   </div>
 </div>
-<span id="ver" title="版本号">v2.1</span>
+<span id="ver" title="版本号">v2.2</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -1121,6 +1227,23 @@ function scheduleBgm(){
 function stopBgm(){if(game&&game.bgmTimer)clearInterval(game.bgmTimer);if(game)game.bgmTimer=null;}
 
 /* ---------- 简谱进度条 ---------- */
+function jianpuSpan(ev,lv,plain){
+  const d=degreeOf(ev.note,lv);
+  const s=document.createElement('span');s.className='jp';s.style.setProperty('--c',d.color);
+  const u=document.createElement('span');u.className='u'+(!plain&&ev.dur<0.99?(' u'+(ev.dur<=0.26?2:1)):'');u.textContent=d.deg;
+  s.appendChild(u);
+  let html='';
+  if(d.acc)html+='<sup class="acc">#</sup>';
+  if(d.oct>0)html+="'".repeat(d.oct);
+  if(d.oct<0)html+=','.repeat(-d.oct);
+  if(!plain){
+    if(Math.abs(ev.dur-0.75)<0.01)html+='<i class="dot">•</i>';
+    if(Math.abs(ev.dur-1/3)<0.01)html+='<sup class="tri">3</sup>';
+    if(ev.dur>=2)html+='<span class="dash">'+'-'.repeat(Math.round(ev.dur)-1)+'</span>';
+  }
+  if(html)s.insertAdjacentHTML('beforeend',html);
+  return s;
+}
 function buildStrip(level){
   el.scoreInner.innerHTML='';game.tokens=[];
   level.events.forEach((ev,i)=>{
@@ -1128,18 +1251,7 @@ function buildStrip(level){
       const bar=document.createElement('span');bar.className='jp bar';bar.textContent='|';el.scoreInner.appendChild(bar);
     }
     if(!ev.note)return;
-    const d=degreeOf(ev.note,level);
-    const s=document.createElement('span');s.className='jp';s.style.setProperty('--c',d.color);
-    const u=document.createElement('span');u.className='u'+(ev.dur<0.99?(' u'+(ev.dur<=0.26?2:1)):'');u.textContent=d.deg;
-    s.appendChild(u);
-    let html='';
-    if(d.acc)html+='<sup class="acc">#</sup>';
-    if(d.oct>0)html+="'".repeat(d.oct);
-    if(d.oct<0)html+=','.repeat(-d.oct);
-    if(Math.abs(ev.dur-0.75)<0.01)html+='<i class="dot">•</i>';
-    if(Math.abs(ev.dur-1/3)<0.01)html+='<sup class="tri">3</sup>';
-    if(ev.dur>=2)html+='<span class="dash">'+'-'.repeat(Math.round(ev.dur)-1)+'</span>';
-    if(html)s.insertAdjacentHTML('beforeend',html);
+    const s=jianpuSpan(ev,level);
     el.scoreInner.appendChild(s);
     game.tokens.push({i,el:s,center:0});
   });
@@ -1510,6 +1622,7 @@ const FRUITS=[
   {id:'watermelon_lemon',name:'Watermelon Lemon',emoji:'🍉🍋',dur:[.25,.25,.25,.25,1],desc:'两拍组合 · ¼ ¼ ¼ ¼ 1 拍'},
   {id:'lemon',name:'Lemon',emoji:'🍋',dur:[1],desc:'四分音符 · 1 拍'},
   {id:'banana',name:'Banana',emoji:'🍌',dur:[1/3,1/3,1/3],desc:'三连音 · 每个音 ⅓ 拍'},
+  {id:'apple',name:'Apple',emoji:'🍎',dur:[.5,.5],desc:'两个八分音符 · 每个音 ½ 拍（补充）'},
 ];
 // 音符符号：符头 + 符干 + 符杠（十六分双杠、八分单杠）、附点、三连音记号
 function notationSVG(dur){
@@ -1690,6 +1803,308 @@ el.metroSign.querySelectorAll('[data-sig]').forEach(b=>b.addEventListener('click
 $('btnPlainMetro').addEventListener('click',()=>{selectPlain();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)metroStop();});
 
+/* =====================================================================
+   认谱：把一首歌拆成 旋律 / 节奏 / 节拍 三层
+   只开一层 = 分解教学：旋律 = 一个音一个音读唱名（等间隔，不卡节奏）；
+                        节奏 = 只打长短（没有音高）；节拍 = 只数稳定的拍子
+   开两层以上 = 按歌曲时间轴合起来听
+   ===================================================================== */
+const SOLFEGE=[['do','哆'],['re','来'],['mi','咪'],['fa','发'],['sol','嗦'],['la','拉'],['si','西']];
+const SOLFEGE_TTS=['doh','reh','mee','fah','sohl','lah','see'];
+const FRUIT_INDEX={};FRUITS.forEach(f=>{FRUIT_INDEX[f.dur.map(d=>d.toFixed(3)).join(',')]=f;});
+const FRAC={'0.250':'¼','0.500':'½','0.750':'¾','1.000':'1','0.333':'⅓'};
+const LAYER_RANK={beat:0,melody:1,rhythm:2};
+const LAYER_NAME={melody:'旋律',rhythm:'节奏',beat:'节拍'};
+// 一拍里的节奏型 → 水果（和节拍器里同一套；跨拍的长音按 Lemon 的数量叫）
+function fruitFor(durs,carry){
+  const fr=d=>FRAC[d.toFixed(3)]||(''+d);
+  if(carry>0)return {emoji:'🍋',name:fr(carry)+' 延续 + '+durs.map(fr).join(' ')+' 拍',dur:durs};
+  if(durs.length===1&&durs[0]>=2){const n=Math.round(durs[0]);return {emoji:'🍋'.repeat(Math.min(4,n)),name:n===2?'Lemon Lemon · 二分音符':(n===4?'4 个 Lemon · 全音符':n+' 拍长音'),dur:durs};}
+  const f=FRUIT_INDEX[durs.map(d=>d.toFixed(3)).join(',')];if(f)return f;
+  return {emoji:'🎵',name:durs.map(fr).join(' ')+' 拍',dur:durs};
+}
+// 逐拍分析：onsets = 这一拍里开始的音（时值截到拍尾）；carry = 这一拍开头、前一个音延续过来的部分；
+// held = 整拍都在延续；rest = 这一拍开头没有声音（休止）
+function analyzeBeats(lv){
+  const out=[],eps=1e-6,notes=lv.events.filter(e=>e.note);
+  for(let b=0;b<Math.ceil(lv.loopBeats-eps);b++){
+    const on=notes.filter(e=>e.start>=b-eps&&e.start<b+1-eps);
+    const onsets=on.map(e=>({ev:e,d:Math.min(e.dur,b+1-e.start)}));
+    const first=on.length?on[0].start:b+1;
+    const carry=notes.some(e=>e.start<b-eps&&e.start+e.dur>b+eps)?Math.max(0,first-b):0;
+    const held=!on.length&&carry>0,rest=carry===0&&!on.length;
+    const fruit=on.length?fruitFor(onsets.map(o=>o.d),carry):null;
+    out.push({b,onsets,carry,held,rest,fruit});
+  }
+  return out;
+}
+const rd={
+  strip:$('readStrip'),inner:$('readInner'),big:$('readBig'),sub:$('readSub'),hint:$('readHint'),
+  play:$('btnReadPlay'),speed:$('readSpeed'),speedLabel:$('readSpeedLabel'),stage:$('readStage'),
+  lessons:$('readLessons'),toggles:$('layerToggles'),songInfo:$('readSongInfo'),
+};
+const read={on:false,layers:{melody:true,rhythm:false,beat:false},lv:null,clock:null,t0:0,speed:0.6,pace:0,
+  onsets:[],loopSec:0,nextIdx:0,timer:0,vtimer:0,raf:0,curKey:'',tokens:[],curTok:-1,judged:{},beats:[],demoTimers:[],times:[],pos:0,loopN:0,lastSpeak:0};
+function readMode(){const on=Object.keys(read.layers).filter(k=>read.layers[k]);return on.length===1?on[0]:'mix';}
+function readBeatSec(){return 60/(read.lv.bpm*read.speed);}
+function readHintText(){
+  const m=readMode();
+  return m==='melody'?'只听音高：一个音一个音读唱名，不卡节奏':
+         m==='rhythm'?'只听长短：哒 哒- 哒哒，不带音高':
+         m==='beat'?'只听稳定的拍子：1 2 3 4，小节第一拍重一点':
+         '合起来听：'+Object.keys(read.layers).filter(k=>read.layers[k]).map(k=>LAYER_NAME[k]).join(' + ');
+}
+// 当前的 onset 列表（秒）。旋律单独一层时按"读谱"速度等间隔；其他情况走歌曲时间轴
+function readBuildOnsets(){
+  const lv=read.lv,mode=readMode(),list=[];
+  read.pace=0;
+  if(mode==='melody'){
+    const pace=0.55/read.speed;read.pace=pace;let k=0;
+    lv.events.forEach((e,i)=>{if(e.note)list.push({t:k*pace,type:'melody',i,n:k++,dur:pace});});
+    read.loopSec=(k+1)*pace;   // 读完一遍留一个音的空拍再循环
+  }else{
+    const bs=readBeatSec();let k=0;
+    const each=f=>{let n=0;lv.events.forEach((e,i)=>{if(e.note)f(e,i,n++);});};
+    if(read.layers.melody)each((e,i,n)=>list.push({t:e.start*bs,type:'melody',i,n,beat:Math.floor(e.start+1e-6),dur:e.dur*bs}));
+    if(read.layers.rhythm)each((e,i,n)=>list.push({t:e.start*bs,type:'rhythm',i,n,beat:Math.floor(e.start+1e-6)}));
+    if(read.layers.beat)for(let b=0;b<Math.ceil(lv.loopBeats-1e-6);b++)list.push({t:b*bs,type:'beat',b,beat:b,accent:b%lv.meter===0});
+    list.sort((a,b)=>a.t-b.t||LAYER_RANK[a.type]-LAYER_RANK[b.type]);
+    read.loopSec=lv.loopBeats*bs;
+  }
+  read.onsets=list;
+}
+function readFire(o,when){
+  if(o.type==='melody'){
+    INSTRUMENTS[curInst()].play(freqOfMidi(noteMidi(read.lv.events[o.i].note)),when,Math.min(2,Math.max(0.3,o.dur*0.9)));
+    if(readMode()==='melody')readSpeak(read.lv.events[o.i].note);
+  }else if(o.type==='rhythm'){playTone(220,0.08,'square',0.10,when);playTone(880,0.035,'triangle',0.09,when);}
+  else metroClick(o.accent,when);
+}
+let readZhVoice=null;
+// 读唱名：有中文语音就念"哆来咪"，没有就念 do re mi；间隔不到 0.8 秒就不念（念不过来）
+function readSpeak(note){
+  if(read.pace<0.8)return;
+  try{
+    if(!window.speechSynthesis)return;
+    const d=degreeOf(note,read.lv);if(d.acc)return;
+    const now=performance.now();if(now-read.lastSpeak<300)return;read.lastSpeak=now;
+    if(readZhVoice===null)readZhVoice=speechSynthesis.getVoices().find(v=>/^zh|Chinese/i.test(v.lang))||false;
+    const u=new SpeechSynthesisUtterance(readZhVoice?SOLFEGE[d.deg-1][1]:SOLFEGE_TTS[d.deg-1]);
+    u.lang=readZhVoice?'zh-CN':'en-US';if(readZhVoice)u.voice=readZhVoice;u.rate=1;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+function readSchedule(){
+  if(!read.on)return;
+  const now=read.clock(),on=read.onsets,n=on.length;
+  while(true){
+    const k=read.nextIdx,o=on[k%n],loopN=Math.floor(k/n),t=read.t0+loopN*read.loopSec+o.t-now;
+    if(t>0.12)break;
+    if(t>=-0.05){read.times.push(+(now+Math.max(0,t)).toFixed(3));if(read.times.length>64)read.times.shift();readFire(o,Math.max(0,t));}
+    read.nextIdx++;
+  }
+}
+function readVisual(){
+  if(!read.on)return;
+  const now=read.clock(),on=read.onsets,n=on.length,L=read.loopSec;
+  const el0=now-read.t0,pos=((el0%L)+L)%L,loopN=Math.floor(el0/L);
+  read.pos=pos;read.loopN=loopN;
+  let cur=-1;for(let i=0;i<n;i++){if(on[i].t<=pos+1e-6)cur=i;else break;}
+  const key=loopN+':'+cur;
+  if(key!==read.curKey){read.curKey=key;readShow(cur);}
+  readScroll(cur);
+}
+function readShow(cur){
+  const lv=read.lv,mode=readMode(),on=read.onsets,o=cur>=0?on[cur]:null;let big='',sub='',color='';
+  if(o){
+    // 同一时刻可能好几层一起响，优先展示信息最多的旋律
+    let p=o;
+    for(let i=cur;i>=0&&Math.abs(on[i].t-o.t)<1e-6;i--){if(on[i].type==='melody'){p=on[i];break;}}
+    if(p.type==='melody'){
+      const d=degreeOf(lv.events[p.i].note,lv),s=SOLFEGE[d.deg-1];
+      big=d.deg+(d.acc?'<sup class="acc">#</sup>':'')+(d.oct>0?"'".repeat(d.oct):"")+(d.oct<0?','.repeat(-d.oct):"")+'<span class="sol">'+s[0]+' · '+s[1]+'</span>';
+      color=d.color;
+      if(mode==='mix'){
+        const parts=[];
+        if(read.layers.rhythm){const bi=read.beats[p.beat];if(bi&&bi.fruit)parts.push(bi.fruit.emoji+' '+bi.fruit.name);}
+        if(read.layers.beat)parts.push('第 '+(Math.floor(p.beat/lv.meter)+1)+' 小节 · 第 '+((p.beat%lv.meter)+1)+' 拍');
+        sub=parts.join('　');
+      }else sub='第 '+(p.n+1)+' 个音 / 共 '+lv.melody.length+' 个';
+    }else if(p.type==='rhythm'){
+      const bi=read.beats[p.beat];big='👏';sub=((bi&&bi.fruit)?bi.fruit.emoji+' '+bi.fruit.name+'　':'')+'第 '+(Math.floor(p.beat/lv.meter)+1)+' 小节 · 第 '+((p.beat%lv.meter)+1)+' 拍';
+    }else{
+      big=String((p.b%lv.meter)+1);sub='第 '+(Math.floor(p.b/lv.meter)+1)+' 小节 · 第 '+((p.b%lv.meter)+1)+' 拍'+(p.accent?'　重拍!':'');
+    }
+    rd.big.classList.remove('bounce');void rd.big.offsetWidth;rd.big.classList.add('bounce');
+  }else big='🎵';
+  rd.big.style.setProperty('--c',color);rd.big.innerHTML=big;rd.sub.innerHTML=sub||readHintText();
+}
+// 简谱条跟着走：旋律/节奏层按第几个音找，节拍层按第几拍找
+function readScroll(cur){
+  const toks=read.tokens;if(!toks.length)return;
+  const o=cur>=0?read.onsets[cur]:null;let ti=-1;
+  if(o){
+    if(o.type==='beat'){
+      ti=toks.findIndex(t=>t.beat!=null&&t.beat===o.beat);
+      if(ti<0)ti=toks.reduce((a,t,k)=>(t.start!=null&&t.start<=o.beat+1e-6?k:a),-1);
+    }else{
+      ti=toks.findIndex(t=>t.n===o.n&&t.beat==null);
+      if(ti<0&&o.beat!=null)ti=toks.findIndex(t=>t.beat===o.beat);
+    }
+  }
+  if(ti<0)ti=0;
+  if(ti!==read.curTok){
+    toks.forEach((t,k)=>{t.el.className=t.base+(k===ti?' cur':(k<ti?' past':''));});
+    read.curTok=ti;
+  }
+  const c=toks[ti].center||0;
+  rd.inner.style.transform='translate3d('+(rd.strip.clientWidth/2-c)+'px,0,0)';
+}
+// 四种显示：只看旋律 = 纯数字；只看节奏 = X + 横线 + 每拍的水果；只看节拍 = 拍号；合起来 = 完整简谱
+function readBuildStrip(){
+  const lv=read.lv,mode=readMode();rd.inner.innerHTML='';read.tokens=[];read.curTok=-1;read.beats=analyzeBeats(lv);
+  const add=(node,info)=>{rd.inner.appendChild(node);read.tokens.push(Object.assign({el:node,center:0,base:node.className},info));};
+  const bar=()=>{const b=document.createElement('span');b.className='jp bar';b.textContent='|';rd.inner.appendChild(b);};
+  const isBar=i=>{const s=lv.events[i].start;return i>0&&s>0&&Math.abs(s/lv.meter-Math.round(s/lv.meter))<1e-6;};
+  if(mode==='melody'){
+    lv.events.forEach((e,i)=>{if(isBar(i))bar();if(!e.note)return;add(jianpuSpan(e,lv,true),{n:read.tokens.filter(t=>t.n!=null).length,start:e.start});});
+  }else if(mode==='rhythm'){
+    read.beats.forEach(bi=>{
+      if(bi.b>0&&bi.b%lv.meter===0)bar();
+      const s=document.createElement('span');s.className='jp rb';s.style.setProperty('--c','#5a4a42');
+      let html='<span class="xs">';
+      if(bi.carry>0)html+='<span class="x hold">-</span>';
+      if(bi.rest)html+='<span class="x hold">0</span>';
+      bi.onsets.forEach(o=>{const d=o.d;html+='<span class="x"><span class="u'+(d<0.99?' u'+(d<=0.26?2:1):'')+'">X</span>'+(Math.abs(d-0.75)<0.01?'<i class="dot">•</i>':'')+(Math.abs(d-1/3)<0.01?'<sup class="tri">3</sup>':'')+'</span>';});
+      html+='</span><span class="fr">'+(bi.fruit?bi.fruit.emoji:'')+(bi.held?'延长':'')+'</span>';
+      s.innerHTML=html;add(s,{beat:bi.b,start:bi.b});
+    });
+  }else if(mode==='beat'){
+    read.beats.forEach(bi=>{
+      if(bi.b>0&&bi.b%lv.meter===0)bar();
+      const s=document.createElement('span');s.className='jp bb';s.style.setProperty('--c',bi.b%lv.meter===0?'#e0777a':'#5a4a42');s.textContent=(bi.b%lv.meter)+1;
+      add(s,{beat:bi.b,start:bi.b});
+    });
+  }else{
+    let k=0;
+    lv.events.forEach((e,i)=>{if(isBar(i))bar();if(!e.note)return;add(jianpuSpan(e,lv),{n:k++,start:e.start});});
+  }
+  read.tokens.forEach(t=>{t.center=t.el.offsetLeft+t.el.offsetWidth/2;});
+}
+function readStart(){
+  ensureAudio();if(read.on||!read.lv)return;
+  readClearDemo();
+  read.on=true;read.clock=pickClock();read.t0=read.clock()+0.25;read.nextIdx=0;read.curKey='';read.curTok=-1;read.judged={};read.times=[];read.pos=0;read.loopN=0;
+  read.timer=setInterval(readSchedule,25);read.vtimer=setInterval(readVisual,16);
+  read.raf=requestAnimationFrame(function tick(){if(!read.on)return;readVisual();read.raf=requestAnimationFrame(tick);});
+  rd.play.textContent='■ 停止';rd.hint.textContent='播放时点这块空白，跟着打拍子';
+  readShow(null);
+}
+function readStop(){
+  readClearDemo();
+  if(!read.on)return;
+  read.on=false;clearInterval(read.timer);clearInterval(read.vtimer);cancelAnimationFrame(read.raf);
+  rd.play.textContent='▶ 播放';rd.hint.textContent='三层随便组合，只留一层就是单独学那一层';
+  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+}
+// 换层 / 变速后重建时间轴和简谱条；restart = 从头再来，否则保持循环里的位置
+function readRebuild(restart){
+  if(!read.lv)return;
+  readBuildOnsets();readBuildStrip();
+  if(read.on){if(restart){readStop();readStart();}}
+  else{read.curKey='';read.curTok=-1;readShow(null);rd.inner.style.transform='translate3d(0,0,0)';}
+}
+// 变速不断拍：保持循环里的位置，按新时间轴重算起点和下一个音
+function readRetime(oldLoop){
+  const now=read.clock(),f=oldLoop>0?read.pos/oldLoop:0,pos=f*read.loopSec,n=read.onsets.length;
+  read.t0=now-(read.loopN*read.loopSec+pos);
+  let idx=0;while(idx<n&&read.onsets[idx].t<=pos+1e-6)idx++;
+  read.nextIdx=read.loopN*n+idx;read.curKey='';read.curTok=-1;
+}
+// 跟着打：点大字区，和最近的 onset 比（d>0 = 这个音已经响过了 = 点晚了）
+rd.stage.addEventListener('pointerdown',e=>{
+  if(!read.on)return;
+  if(e.pointerType==='mouse')e.preventDefault();
+  const now=read.clock(),on=read.onsets,L=read.loopSec;
+  const pos=((now-read.t0)%L+L)%L,loopN=Math.floor((now-read.t0)/L);
+  let best=null,bd=1e9;
+  on.forEach((o,i)=>{[0,L].forEach(off=>{const d=pos-(o.t+off);if(Math.abs(d)<bd){bd=Math.abs(d);best={i,d,loopN:d<0?loopN+1:loopN};}});});
+  if(!best||read.judged[best.loopN+':'+best.i])return;
+  read.judged[best.loopN+':'+best.i]=1;
+  const ok=bd<=0.1,good=bd<=0.25;
+  const j=document.createElement('div');j.className='metro-judge';
+  j.textContent=ok?'完美!':(good?'不错':(best.d>0?'晚了':'早了'));
+  j.style.color=ok?'#7bc47f':good?'#d19a3a':'#e05656';
+  rd.stage.appendChild(j);setTimeout(()=>j.remove(),500);
+});
+/* ---------- 读谱小课堂：5 条规则，每条点一下听例子 ---------- */
+const LESSONS=[
+  {t:'数字 = 唱什么音',d:'1 do(哆)  2 re(来)  3 mi(咪)  4 fa(发)  5 sol(嗦)  6 la(拉)  7 si(西)，再往上就是高音 1\'',
+   parts:[60,62,64,65,67,69,71,72].map((m,i)=>({h:(i<7?String(i+1):"1'")+'<small>'+SOLFEGE[i%7][0]+' '+SOLFEGE[i%7][1]+'</small>',len:0.6,notes:[{m,d:0.55}]}))},
+  {t:'数字下面的横线 = 唱短一半',d:'没有线唱 1 拍；一条线唱 ½ 拍；两条线唱 ¼ 拍。听三个 5 有什么不同',
+   parts:[
+     {h:'5<small>1 拍</small>',len:0.9,notes:[{m:67,d:0.75}]},
+     {h:'<u>5</u> <u>5</u><small>各 ½ 拍</small>',len:0.9,notes:[{m:67,off:0,d:0.32},{m:67,off:0.4,d:0.32}]},
+     {h:'<u class="d">5</u><u class="d">5</u><u class="d">5</u><u class="d">5</u><small>各 ¼ 拍</small>',len:0.9,notes:[0,0.2,0.4,0.6].map(o=>({m:67,off:o,d:0.16}))}]},
+  {t:'后面的 - = 多唱一拍',d:'5 唱 1 拍，5- 唱 2 拍，5-- 唱 3 拍。听三个 5 有什么不同',
+   parts:[{h:'5<small>1 拍</small>',len:1.0,notes:[{m:67,d:0.7}]},{h:'5-<small>2 拍</small>',len:1.6,notes:[{m:67,d:1.3}]},{h:'5--<small>3 拍</small>',len:2.2,notes:[{m:67,d:1.9}]}]},
+  {t:'小节线 | 和重拍',d:'每小节第一拍要重一点：1 2 3 4 | 1 2 3 4。跟着点点头',
+   parts:'12341234'.split('').map((c,i)=>({h:(i===4?'| ':'')+c+'<small>'+(i%4===0?'重拍':'')+'</small>',len:0.55,notes:[{click:1,accent:i%4===0}]}))},
+  {t:"上面的 ' 高八度，下面的 , 低八度",d:"1' 比 1 高一个八度（更细），1, 比 1 低一个八度（更粗）",
+   parts:[{h:'1<small>中音</small>',len:1.0,notes:[{m:60,d:0.8}]},{h:"1'<small>高八度</small>",len:1.0,notes:[{m:72,d:0.8}]},{h:'1,<small>低八度</small>',len:1.0,notes:[{m:48,d:0.8}]}]},
+];
+function renderLessons(){
+  if(rd.lessons.children.length)return;
+  LESSONS.forEach((L,k)=>{
+    const b=document.createElement('button');b.className='lesson-card wobbly';b.innerHTML='<b>'+(k+1)+'. '+L.t+'</b><small>'+L.d+'</small>';
+    b.addEventListener('click',()=>runLesson(k));rd.lessons.appendChild(b);
+  });
+}
+function readClearDemo(){
+  read.demoTimers.forEach(clearTimeout);read.demoTimers=[];
+  if(rd.lessons.children.length)[...rd.lessons.children].forEach(c=>c.classList.remove('playing'));
+  rd.big.classList.remove('demo');
+}
+function runLesson(k){
+  readStop();ensureAudio();renderLessons();
+  const L=LESSONS[k];[...rd.lessons.children].forEach((c,i)=>c.classList.toggle('playing',i===k));
+  rd.big.classList.add('demo');rd.big.style.removeProperty('--c');rd.big.classList.remove('bounce');
+  rd.sub.textContent=L.t;rd.hint.textContent=L.d;
+  let t=0.25;
+  L.parts.forEach((p,i)=>{
+    read.demoTimers.push(setTimeout(()=>{
+      rd.big.innerHTML=L.parts.map((q,j)=>'<span class="part'+(j===i?' hl':'')+'"><span class="n">'+q.h.replace('<small>','</span><small>')+'</span></span>').join('');
+    },t*1000));
+    (p.notes||[]).forEach(n=>{const w=t+(n.off||0);if(n.click)metroClick(!!n.accent,w);else INSTRUMENTS[curInst()].play(freqOfMidi(n.m),w,n.d||0.4);});
+    t+=p.len;
+  });
+  read.demoTimers.push(setTimeout(()=>{[...rd.lessons.children].forEach(c=>c.classList.remove('playing'));},t*1000+300));
+}
+function openReading(){
+  showScreen('screen-reading');
+  read.lv=prepareLevel(findLevel(store.selected));
+  rd.songInfo.textContent='♪ '+read.lv.name+' · '+keyLabel(read.lv)+' · ♩='+read.lv.bpm+' · '+INSTRUMENTS[curInst()].label;
+  renderLessons();
+  read.speed=+rd.speed.value/100;
+  readRebuild(true);
+  rd.toggles.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('sel',!!read.layers[b.dataset.layer]));
+}
+rd.play.addEventListener('click',()=>read.on?readStop():readStart());
+rd.toggles.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.layer;
+  if(read.layers[k]&&Object.keys(read.layers).filter(x=>read.layers[x]).length===1){toast('至少留一层');return;}
+  read.layers[k]=!read.layers[k];b.classList.toggle('sel',read.layers[k]);
+  readRebuild(true);
+}));
+rd.speed.addEventListener('input',e=>{
+  const v=+e.target.value,oldLoop=read.loopSec;read.speed=v/100;rd.speedLabel.textContent='速度 '+v+'%';
+  readBuildOnsets();
+  if(read.on)readRetime(oldLoop);else{read.curKey='';readShow(null);}
+});
+$('btnReading').addEventListener('click',openReading);
+$('btnReadBack').addEventListener('click',()=>{readStop();showScreen('screen-start');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)readStop();});
+
 /* ---------- 按钮与初始化 ---------- */
 $('btnStart').addEventListener('click',()=>startGame('challenge'));
 $('btnDemo').addEventListener('click',()=>startGame('demo'));
@@ -1748,7 +2163,8 @@ window.__yinFu={startGame:m=>startGame(m||'challenge'),endGame,store,LEVELS,getG
   setMuted:v=>{muted=v;},pauseGame,resumeGame,prepareLevel,degreeOf,keyLabel,noteMidi,midiName,freqOfMidi,handleTap,
   INSTRUMENTS,parseJianpu,allLevels,guitarPos,chordOf,
   metro,metroStart,metroStop,metroSetBpm,selectFruit,selectPlain,openMetronome,FRUITS,notationSVG,pieSVG,
-  defaultKeyMap,effectiveKeyMap,openKeysPanel,closeKeysPanel,keysPanel,curInst,keyToLane,keyForLane};
+  defaultKeyMap,effectiveKeyMap,openKeysPanel,closeKeysPanel,keysPanel,curInst,keyToLane,keyForLane,
+  read,rd,openReading,readStart,readStop,readRebuild,analyzeBeats,fruitFor,FRUIT_INDEX,runLesson,LESSONS,jianpuSpan};
 </script>
 
 </body>
