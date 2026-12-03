@@ -83,15 +83,22 @@
   .btn-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 
   /* 乐器选择 + 谱子 chips */
-  /* ---------- 首页：顶部标题/设置 · 中间歌单网格（整块滚动）· 底部操作 ---------- */
-  #screen-start{justify-content:flex-start;gap:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));
-    padding-top:calc(10px + env(safe-area-inset-top,0px))}
-  .home-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:560px;flex:none}
-  .home-top .title{flex:1;margin:0;text-align:center;white-space:nowrap;font-size:clamp(21px,6.5vw,40px);letter-spacing:1px;line-height:1.15}
-  .home-top .btn-small{padding:7px 10px;font-size:14px;white-space:nowrap}
-  .home-top .coins{font-family:inherit;font-size:17px;padding:7px 12px;cursor:pointer;color:#5a4a42;white-space:nowrap}
-  .home-tag{display:none;flex:none;margin-top:2px;font-size:13px;text-align:center}
-  .home-opts{display:flex;gap:8px;align-items:stretch;width:100%;max-width:560px;flex:none;margin-top:10px}
+  /* ---------- 首页：只留"玩"：当前歌曲卡片 + 开始 + 模式/工具入口 ---------- */
+  #screen-start .home-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:460px}
+  #screen-start .home-top .coins{font-family:inherit;font-size:17px;padding:7px 14px;cursor:pointer;color:#5a4a42;white-space:nowrap}
+  #btnSettings{font-size:15px;padding:8px 14px;white-space:nowrap}
+  .song-card{
+    display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:460px;padding:14px 16px 12px;cursor:pointer;
+    font-family:inherit;text-align:center;color:#5a4a42;background:#fff;transition:transform .08s;
+  }
+  .song-card:active{transform:scale(.98)}
+  .song-card .sc-lab{font-size:14px;font-weight:bold;color:#93826f}
+  .song-card .sc-name{font-size:30px;font-weight:bold;line-height:1.15;color:#e0777a}
+  .song-card .sc-preview{max-width:100%;font-size:16px;letter-spacing:1px;color:#8a7668;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .song-card .sc-meta{font-size:15px}
+  .song-card .sc-cta{margin-top:4px;padding:4px 16px;border-radius:999px;font-size:15px;font-weight:bold;color:#fff;background:#ff8a8a}
+
+  /* 乐器分段开关（设置弹窗里） */
   .inst-picker{display:flex;flex:1;min-width:0;background:#fff;border:3px solid #5a4a42;overflow:hidden;
     border-radius:225px 15px 255px 15px/15px 255px 15px 225px}
   .inst-btn{
@@ -102,15 +109,25 @@
   .inst-btn small{font-size:10px;line-height:1}
   .inst-btn.sel{background:#ffd97a}
   .inst-btn[disabled]{background:#efe9df;color:#a3968a;cursor:default}
-  .home-opts .easy-toggle{flex:none;align-self:center;font-size:13px;padding:8px 10px;border-width:2px;white-space:nowrap}
-  .home-opts .easy-toggle.on{background:#e2f4e4}
-  .home-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:560px;flex:none;margin:10px 0 6px;
-    font-size:17px;font-weight:bold;color:#5a4a42}
-  .home-head .btn{font-size:14px;padding:6px 12px}
+  .set-row{display:flex;align-items:center;gap:10px}
+  .set-lab{flex:none;width:64px;font-size:15px;font-weight:bold;color:#5a4a42}
+  .set-desc{flex:1;min-width:0;font-size:12px;line-height:1.35;color:#93826f}
+  #btnEasy{flex:none;min-width:52px;font-size:14px;padding:6px 12px;text-align:center}
+  #btnEasy.on{background:#e2f4e4;border-color:#7bc47f}
+
+  /* 选歌页：网格占满整页滚动 */
+  #screen-songs{justify-content:flex-start;gap:10px;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  #screen-songs .metro-head{flex:none;justify-content:space-between}
+  #screen-songs .metro-head .btn-small{padding:8px 12px;white-space:nowrap}
+  #screen-songs .metro-head .hud-box{flex:none}
+  @media (max-width:480px){.srch-txt{display:none}}
   .song-grid{
-    width:100%;max-width:560px;flex:1 1 auto;min-height:100px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    width:100%;max-width:560px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:4px 4px 6px;
   }
+  @media (min-width:720px){.song-grid{grid-template-columns:repeat(3,1fr)}}
   .grid-lab{grid-column:1/-1;font-size:13px;font-weight:bold;color:#93826f;padding:4px 2px 0}
   .song-tile{
     position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:78px;padding:9px 12px;
@@ -125,29 +142,27 @@
   .song-tile.locked{background:#efe9df;border-style:dashed;color:#a3968a}
   .song-tile.locked .st-name{color:#8f8378}
   .song-tile .del{position:absolute;right:4px;top:3px;padding:2px 7px;font-size:15px;font-weight:bold;color:#e05656}
-  .home-actions{display:flex;flex-direction:column;gap:8px;width:100%;max-width:560px;flex:none;margin-top:6px}
-  #btnStart{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;font-size:24px;line-height:1.15;padding:9px 12px}
-  #btnStart small{font-size:14px;font-weight:normal;color:#8a6a3a}
-  .home-tools{display:flex;gap:8px}
-  .home-tools .btn{flex:1;min-width:0;font-size:16px;padding:10px 2px;white-space:nowrap}
-  @media (min-width:720px){.song-grid{grid-template-columns:repeat(3,1fr)}}
-  @media (min-height:700px){.home-tag{display:block}}
   @media (max-height:640px){
-    .home-opts{margin-top:8px}
-    .home-head{margin:6px 0 4px;font-size:16px}
     .song-grid{gap:6px;padding:2px 2px 4px}
     .song-tile{min-height:64px;padding:6px 10px;gap:1px}
     .song-tile .st-name{font-size:16px}
     .song-tile .st-preview{font-size:11px}
     .song-tile .st-meta{font-size:12px}
-    .home-actions{gap:6px;margin-top:4px}
-    #btnStart{font-size:21px;padding:7px 12px}
-    #btnStart small{font-size:13px}
-    .home-tools .btn{padding:8px 2px}
   }
-  @media (max-height:520px){.home-top .title,.home-tag{display:none}.home-opts{margin-top:6px}.home-head{margin:6px 0 4px}}
+  #screen-start .title{margin:0}
   @media (max-height:700px){
-    .subtitle{font-size:14px}
+    #screen-start{gap:10px;padding-top:12px;padding-bottom:12px}
+    .song-card{padding:10px 14px 10px}
+    .song-card .sc-name{font-size:26px}
+  }
+  @media (max-height:640px){
+    #screen-start{gap:8px}
+    #screen-start .subtitle{display:none}
+    #screen-start .title{font-size:clamp(32px,9vw,44px)}
+    .song-card{gap:2px;padding:8px 12px 8px}
+    .song-card .sc-name{font-size:24px}
+    .song-card .sc-cta{margin-top:2px;padding:3px 14px}
+    #btnStart{font-size:22px;padding:11px 30px}
   }
   .chip{
     font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;color:#5a4a42;
@@ -158,10 +173,6 @@
     .chip{font-size:14px;padding:8px 10px}
     .btn{white-space:nowrap}
     .search-input{font-size:16px}
-    .home-tools .btn{font-size:14px;padding:10px 2px}
-    .song-tile{padding:8px 10px}
-    .song-tile .st-name{font-size:16px}
-    #btnStart{font-size:22px}
   }
   .chip.selected{background:#ffd97a;transform:rotate(-1.5deg)}
   .chip.locked{background:#e8e0d3;color:#a3968a;border-style:dashed}
@@ -486,7 +497,6 @@
     .read-big .cmp-row .lab{width:50px;font-size:11px}
     .read-big .cmp-row .fe{font-size:18px}
     .jp{font-size:17px}
-    .home-tools .btn{font-size:15px;padding:10px 2px}
   }
   /* 矮屏（iPhone SE 一类，568 高）：认谱页整体更紧凑 */
   @media (max-height:620px){
@@ -541,22 +551,36 @@
 <div id="screen-start" class="screen active">
   <div class="home-top">
     <button id="btnShop" class="coins wobbly" title="金币可以兑换谱子">🪙 <span id="coinCount">0</span></button>
-    <h1 class="title">音符游戏</h1>
-    <button id="btnKeys" class="btn btn-small" title="设置电脑键盘按键对应">⌨️ 键位</button>
+    <button id="btnSettings" class="btn btn-small" title="乐器、简易模式、键盘键位">⚙️ 设置</button>
   </div>
-  <p class="subtitle home-tag">音符落到琴键上就点它，跟着节奏弹出整首歌！</p>
-  <div class="home-opts"><div id="instPicker" class="inst-picker"></div></div>
-  <div class="home-head"><span>🎵 选一首歌</span><button id="btnSearch" class="btn btn-small btn-green">🔍 搜歌 / 添加</button></div>
+  <h1 class="title">音符游戏</h1>
+  <p class="subtitle">音符落到琴键上就点它，跟着节奏弹出整首歌！</p>
+  <button id="btnPickSong" class="song-card wobbly" title="点这里换一首歌">
+    <span class="sc-lab">🎵 准备弹这首</span>
+    <span class="sc-name" id="scName">♪ 小星星</span>
+    <span class="sc-preview" id="scPreview"></span>
+    <span class="sc-meta" id="scMeta"></span>
+    <span class="sc-cta">换一首 ▸</span>
+  </button>
+  <button id="btnStart" class="btn btn-big">▶ 开始游戏</button>
+  <div class="btn-row">
+    <button id="btnDemo" class="btn btn-blue">🎧 听演示</button>
+    <button id="btnPractice" class="btn btn-green">🎹 跟弹</button>
+  </div>
+  <div class="btn-row">
+    <button id="btnMetro" class="btn btn-pink">🎵 节拍器</button>
+    <button id="btnReading" class="btn btn-blue">📚 认谱</button>
+  </div>
+</div>
+
+<!-- 选歌页（二级页）：歌单网格 -->
+<div id="screen-songs" class="screen">
+  <div class="metro-head">
+    <button id="btnSongsBack" class="btn btn-small">← 返回</button>
+    <div class="hud-box wobbly">🎵 选一首歌</div>
+    <button id="btnSearch" class="btn btn-small btn-green" title="搜索 / 添加自己的歌">🔍<span class="srch-txt"> 搜歌 / 添加</span></button>
+  </div>
   <div id="songGrid" class="song-grid"></div>
-  <div class="home-actions">
-    <button id="btnStart" class="btn btn-big">▶ 开始游戏<small id="startSong"></small></button>
-    <div class="home-tools">
-      <button id="btnDemo" class="btn btn-blue">🎧 听演示</button>
-      <button id="btnPractice" class="btn btn-green">🎹 跟弹</button>
-      <button id="btnMetro" class="btn btn-pink">🎵 节拍器</button>
-      <button id="btnReading" class="btn btn-blue">📚 认谱</button>
-    </div>
-  </div>
 </div>
 
 <!-- 搜索面板 -->
@@ -699,6 +723,17 @@
 
 <div id="toast" class="wobbly"></div>
 
+<!-- 设置弹窗：乐器 / 简易模式 / 键位 -->
+<div id="settingsMask" class="keys-mask">
+  <div class="keys-panel wobbly">
+    <div class="custom-title">⚙️ 设置</div>
+    <div class="set-row"><span class="set-lab">乐器</span><div id="instPicker" class="inst-picker"></div></div>
+    <div class="set-row"><span class="set-lab">简易模式</span><button id="btnEasy" class="chip">关</button><span class="set-desc">开着时点哪里都算命中，适合小一点的孩子</span></div>
+    <button id="btnKeys" class="btn btn-blue">⌨️ 键盘键位</button>
+    <div class="keys-actions"><button id="btnSettingsClose" class="btn">完成</button></div>
+  </div>
+</div>
+
 <!-- 键位设置面板 -->
 <div id="keysMask" class="keys-mask">
   <div class="keys-panel wobbly">
@@ -715,7 +750,7 @@
     </div>
   </div>
 </div>
-<span id="ver" title="版本号">v2.4</span>
+<span id="ver" title="版本号">v2.5</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -886,7 +921,7 @@ const el={
   metroPie:$('metroPie'),metroEmoji:$('metroEmoji'),metroBeat:$('metroBeat'),metroHint:$('metroHint'),
   fruitList:$('fruitList'),btnMetroStart:$('btnMetroStart'),
   keysMask:$('keysMask'),keysGrid:$('keysGrid'),keysTabs:$('keysTabs'),
-  songGrid:$('songGrid'),startSong:$('startSong'),
+  songGrid:$('songGrid'),scName:$('scName'),scPreview:$('scPreview'),scMeta:$('scMeta'),btnEasy:$('btnEasy'),settingsMask:$('settingsMask'),
 };
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
@@ -1017,15 +1052,9 @@ function renderInstPicker(){
     b.className='inst-btn'+(store.instrument===k?' sel':'');
     b.innerHTML=(ins.short||ins.label)+(ins.note?' <small>'+ins.note+'</small>':'');
     if(ins.disabled){b.disabled=true;b.title=ins.note;}
-    else b.addEventListener('click',()=>{store.instrument=k;saveStore();renderStart();toast('已切换为'+ins.label.replace(/^\S+\s*/,''));});
+    else b.addEventListener('click',()=>{store.instrument=k;saveStore();renderInstPicker();renderStart();toast('已切换为'+ins.label.replace(/^\S+\s*/,''));});
     box.appendChild(b);
   });
-  const easy=document.createElement('button');
-  easy.className='inst-btn easy-toggle'+(store.easy?' on':'');
-  easy.textContent='简易模式：'+(store.easy?'开':'关');
-  easy.title='开着时点哪里都算命中，适合小一点的孩子';
-  easy.addEventListener('click',()=>{store.easy=!store.easy;saveStore();renderStart();toast(store.easy?'简易模式已开：点哪都算对':'简易模式已关：要点对琴键');});
-  box.appendChild(easy);
 }
 function isOwned(lv){return !!lv.custom||store.owned.includes(lv.id);}
 // 卡片上的简谱开头（只留数字和高低八度，不画节奏）
@@ -1035,11 +1064,20 @@ function songPreview(lv){
 }
 function renderStart(){
   el.coins.textContent=store.coins;
-  renderInstPicker();
-  renderSongGrid();
   const cur=findLevel(store.selected);
-  el.startSong.textContent='♪ '+cur.name+' · ♩='+(cur.bpm||100)+(cur.custom?' · 自定义':'');
+  el.scName.textContent='♪ '+cur.name;
+  el.scPreview.textContent=songPreview(cur);
+  el.scMeta.textContent=(cur.custom?'✏️ 自定义':diffTag(cur.stars))+' · ♩='+(cur.bpm||100)+' · '+INSTRUMENTS[curInst()].label;
+  el.btnEasy.textContent=store.easy?'开':'关';
+  el.btnEasy.classList.toggle('on',!!store.easy);
 }
+// 选一首歌：记下、回首页
+function selectSong(lv){
+  store.selected=lv.id;saveStore();renderStart();
+  showScreen('screen-start');
+  toast('已选「'+lv.name+'」，点开始游戏');
+}
+function openSongs(){renderSongGrid();showScreen('screen-songs');}
 // 歌单网格：已解锁的在前（自定义歌排最前），没解锁的在后；重绘时保持滚动位置
 function renderSongGrid(){
   const g=el.songGrid,keep=g.scrollTop;g.innerHTML='';
@@ -1059,12 +1097,12 @@ function renderSongGrid(){
         if(store.selected===lv.id){store.selected='twinkle';}
         store.custom=store.custom.filter(c=>c.id!==lv.id);
         store.owned=store.owned.filter(id=>id!==lv.id);
-        saveStore();renderStart();
+        saveStore();renderSongGrid();renderStart();
         toast('已删除「'+lv.name+'」');
         return;
       }
-      if(own){if(store.selected!==lv.id){store.selected=lv.id;saveStore();renderStart();}}
-      else openShop();
+      if(own)selectSong(lv);
+      else openShop('screen-songs');
     });
     if(lv.custom)b.title='点击使用，点右上角 ✕ 删除';
     g.appendChild(b);
@@ -1177,11 +1215,7 @@ function renderSearch(q){
     b.innerHTML='<span>♪ '+lv.name+' <small>'+(lv.custom?'✏️ 自定义':diffTag(lv.stars))+'</small></span>'
       +'<small>'+(owned?(selected?'使用中':'点击使用'):('🔒 '+lv.price+'🪙 可兑换'))+'</small>';
     if(owned){
-      b.addEventListener('click',()=>{
-        store.selected=lv.id;saveStore();renderStart();
-        toast('已选择「'+lv.name+'」');
-        closeSearch();
-      });
+      b.addEventListener('click',()=>{selectSong(lv);closeSearch();});
     }else{
       b.addEventListener('click',()=>{closeSearch();openShop();});
     }
@@ -1209,7 +1243,8 @@ $('btnSearchClose').addEventListener('click',closeSearch);
 el.searchMask.addEventListener('click',e=>{if(e.target===el.searchMask)closeSearch();});
 
 /* ---------------- 商店 ---------------- */
-function openShop(){renderShop();showScreen('screen-shop');}
+let shopFrom='screen-start';
+function openShop(from){shopFrom=from==='screen-songs'?'screen-songs':'screen-start';renderShop();showScreen('screen-shop');}
 function renderShop(){
   el.shopCoins.textContent=store.coins;
   el.shopList.innerHTML='';
@@ -2266,9 +2301,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)readStop();
 $('btnStart').addEventListener('click',()=>startGame('challenge'));
 $('btnDemo').addEventListener('click',()=>startGame('demo'));
 $('btnPractice').addEventListener('click',()=>startGame('practice'));
-$('btnShop').addEventListener('click',openShop);
+$('btnShop').addEventListener('click',()=>openShop('screen-start'));
 $('btnKeys').addEventListener('click',()=>openKeysPanel(curInst()));
-$('btnShopBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
+// 设置弹窗
+function openSettings(){renderInstPicker();renderStart();el.settingsMask.classList.add('show');}
+$('btnSettings').addEventListener('click',openSettings);
+$('btnSettingsClose').addEventListener('click',()=>el.settingsMask.classList.remove('show'));
+el.settingsMask.addEventListener('click',e=>{if(e.target===el.settingsMask)el.settingsMask.classList.remove('show');});
+el.btnEasy.addEventListener('click',()=>{store.easy=!store.easy;saveStore();renderStart();toast(store.easy?'简易模式已开：点哪都算对':'简易模式已关：要点对琴键');});
+// 选歌页
+$('btnPickSong').addEventListener('click',openSongs);
+$('btnSongsBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
+$('btnShopBack').addEventListener('click',()=>{renderStart();if(shopFrom==='screen-songs')renderSongGrid();showScreen(shopFrom);});
 $('btnWinAgain').addEventListener('click',()=>startGame('challenge'));
 $('btnWinBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
 $('btnLoseAgain').addEventListener('click',()=>startGame('challenge'));
