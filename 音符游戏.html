@@ -83,23 +83,71 @@
   .btn-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 
   /* 乐器选择 + 谱子 chips */
-  .inst-picker{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:460px}
+  /* ---------- 首页：顶部标题/设置 · 中间歌单网格（整块滚动）· 底部操作 ---------- */
+  #screen-start{justify-content:flex-start;gap:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));
+    padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  .home-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:560px;flex:none}
+  .home-top .title{flex:1;margin:0;text-align:center;white-space:nowrap;font-size:clamp(21px,6.5vw,40px);letter-spacing:1px;line-height:1.15}
+  .home-top .btn-small{padding:7px 10px;font-size:14px;white-space:nowrap}
+  .home-top .coins{font-family:inherit;font-size:17px;padding:7px 12px;cursor:pointer;color:#5a4a42;white-space:nowrap}
+  .home-tag{display:none;flex:none;margin-top:2px;font-size:13px;text-align:center}
+  .home-opts{display:flex;gap:8px;align-items:stretch;width:100%;max-width:560px;flex:none;margin-top:10px}
+  .inst-picker{display:flex;flex:1;min-width:0;background:#fff;border:3px solid #5a4a42;overflow:hidden;
+    border-radius:225px 15px 255px 15px/15px 255px 15px 225px}
   .inst-btn{
-    font-family:inherit;font-size:15px;padding:7px 13px;cursor:pointer;color:#5a4a42;background:#fff;
-    border:3px solid #5a4a42;border-radius:225px 15px 255px 15px/15px 255px 15px 225px;
+    flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;white-space:nowrap;
+    font-family:inherit;font-size:14px;padding:7px 2px;cursor:pointer;color:#5a4a42;background:transparent;border:0;border-radius:0;
   }
-  .inst-btn.sel{background:#ffd97a;transform:rotate(-1.5deg)}
-  .inst-btn[disabled]{background:#e8e0d3;color:#a3968a;border-style:dashed;cursor:default}
-  .easy-toggle{font-size:13px;padding:6px 10px;border-width:2px}
-  .easy-toggle.on{background:#e2f4e4}
-
-  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:460px}
+  .inst-btn+.inst-btn{border-left:2px dashed rgba(90,74,66,.35)}
+  .inst-btn small{font-size:10px;line-height:1}
+  .inst-btn.sel{background:#ffd97a}
+  .inst-btn[disabled]{background:#efe9df;color:#a3968a;cursor:default}
+  .home-opts .easy-toggle{flex:none;align-self:center;font-size:13px;padding:8px 10px;border-width:2px;white-space:nowrap}
+  .home-opts .easy-toggle.on{background:#e2f4e4}
+  .home-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:560px;flex:none;margin:10px 0 6px;
+    font-size:17px;font-weight:bold;color:#5a4a42}
+  .home-head .btn{font-size:14px;padding:6px 12px}
+  .song-grid{
+    width:100%;max-width:560px;flex:1 1 auto;min-height:100px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:4px 4px 6px;
+  }
+  .grid-lab{grid-column:1/-1;font-size:13px;font-weight:bold;color:#93826f;padding:4px 2px 0}
+  .song-tile{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:78px;padding:9px 12px;
+    font-family:inherit;text-align:left;cursor:pointer;color:#5a4a42;background:#fff;
+  }
+  .song-tile .st-name{max-width:100%;font-size:17px;font-weight:bold;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .song-tile .st-preview{max-width:100%;font-size:12px;line-height:1.2;color:#b8a998;white-space:nowrap;overflow:hidden}
+  .song-tile .st-meta{font-size:13px;line-height:1.2;color:#93826f}
+  .song-tile.selected{background:#ffd97a;transform:rotate(-1deg)}
+  .song-tile.selected .st-meta{color:#8a6a3a}
+  .song-tile.selected .st-badge{position:absolute;right:8px;top:6px;font-size:15px;color:#8a6a3a}
+  .song-tile.locked{background:#efe9df;border-style:dashed;color:#a3968a}
+  .song-tile.locked .st-name{color:#8f8378}
+  .song-tile .del{position:absolute;right:4px;top:3px;padding:2px 7px;font-size:15px;font-weight:bold;color:#e05656}
+  .home-actions{display:flex;flex-direction:column;gap:8px;width:100%;max-width:560px;flex:none;margin-top:6px}
+  #btnStart{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;font-size:24px;line-height:1.15;padding:9px 12px}
+  #btnStart small{font-size:14px;font-weight:normal;color:#8a6a3a}
+  .home-tools{display:flex;gap:8px}
+  .home-tools .btn{flex:1;min-width:0;font-size:16px;padding:10px 2px;white-space:nowrap}
+  @media (min-width:720px){.song-grid{grid-template-columns:repeat(3,1fr)}}
+  @media (min-height:700px){.home-tag{display:block}}
+  @media (max-height:640px){
+    .home-opts{margin-top:8px}
+    .home-head{margin:6px 0 4px;font-size:16px}
+    .song-grid{gap:6px;padding:2px 2px 4px}
+    .song-tile{min-height:64px;padding:6px 10px;gap:1px}
+    .song-tile .st-name{font-size:16px}
+    .song-tile .st-preview{font-size:11px}
+    .song-tile .st-meta{font-size:12px}
+    .home-actions{gap:6px;margin-top:4px}
+    #btnStart{font-size:21px;padding:7px 12px}
+    #btnStart small{font-size:13px}
+    .home-tools .btn{padding:8px 2px}
+  }
+  @media (max-height:520px){.home-top .title,.home-tag{display:none}.home-opts{margin-top:6px}.home-head{margin:6px 0 4px}}
   @media (max-height:700px){
-    #screen-start{gap:8px}
-    .chips{max-height:38vh;overflow-y:auto;padding:4px 2px;-webkit-overflow-scrolling:touch}
-    .title{font-size:clamp(36px,9vw,48px)}
     .subtitle{font-size:14px}
-    .inst-btn{font-size:13px;padding:5px 10px}
   }
   .chip{
     font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;color:#5a4a42;
@@ -108,13 +156,12 @@
   }
   @media (max-width:360px){
     .chip{font-size:14px;padding:8px 10px}
-    .coins{padding:8px 16px;font-size:18px}
     .btn{white-space:nowrap}
-    #screen-start .btn-row{gap:8px}
-    #screen-start .btn{font-size:16px;padding:10px 8px}
-    #screen-start .btn-big{font-size:17px;padding:10px 10px}
     .search-input{font-size:16px}
-    .inst-btn{font-size:13px;padding:5px 9px}
+    .home-tools .btn{font-size:14px;padding:10px 2px}
+    .song-tile{padding:8px 10px}
+    .song-tile .st-name{font-size:16px}
+    #btnStart{font-size:22px}
   }
   .chip.selected{background:#ffd97a;transform:rotate(-1.5deg)}
   .chip.locked{background:#e8e0d3;color:#a3968a;border-style:dashed}
@@ -439,9 +486,7 @@
     .read-big .cmp-row .lab{width:50px;font-size:11px}
     .read-big .cmp-row .fe{font-size:18px}
     .jp{font-size:17px}
-    #screen-start .btn-row{width:100%;max-width:340px;gap:10px}
-    #screen-start .btn-big{flex:1 0 100%}
-    #screen-start .btn{flex:1;font-size:17px;padding:11px 10px}
+    .home-tools .btn{font-size:15px;padding:10px 2px}
   }
   /* 矮屏（iPhone SE 一类，568 高）：认谱页整体更紧凑 */
   @media (max-height:620px){
@@ -494,23 +539,23 @@
 
 <!-- 主界面 -->
 <div id="screen-start" class="screen active">
-  <div class="coins wobbly">🪙 <span id="coinCount">0</span> 金币</div>
-  <h1 class="title">音符游戏</h1>
-  <p class="subtitle">音符落到琴键上就点它，跟着节奏弹出整首歌！</p>
-  <div id="instPicker" class="inst-picker"></div>
-  <div id="chipList" class="chips"></div>
-  <div class="btn-row">
-    <button id="btnStart" class="btn btn-big">开始游戏</button>
-    <button id="btnShop" class="btn btn-pink">兑换谱子</button>
-    <button id="btnSearch" class="btn btn-green">🔍 搜歌</button>
+  <div class="home-top">
+    <button id="btnShop" class="coins wobbly" title="金币可以兑换谱子">🪙 <span id="coinCount">0</span></button>
+    <h1 class="title">音符游戏</h1>
+    <button id="btnKeys" class="btn btn-small" title="设置电脑键盘按键对应">⌨️ 键位</button>
   </div>
-  <div class="btn-row">
-    <button id="btnDemo" class="btn btn-blue">🎧 听演示</button>
-    <button id="btnPractice" class="btn btn-green">🎹 跟弹</button>
-  </div>
-  <div class="btn-row">
-    <button id="btnMetro" class="btn btn-pink">🎵 节拍器</button>
-    <button id="btnReading" class="btn btn-green">📚 认谱</button>
+  <p class="subtitle home-tag">音符落到琴键上就点它，跟着节奏弹出整首歌！</p>
+  <div class="home-opts"><div id="instPicker" class="inst-picker"></div></div>
+  <div class="home-head"><span>🎵 选一首歌</span><button id="btnSearch" class="btn btn-small btn-green">🔍 搜歌 / 添加</button></div>
+  <div id="songGrid" class="song-grid"></div>
+  <div class="home-actions">
+    <button id="btnStart" class="btn btn-big">▶ 开始游戏<small id="startSong"></small></button>
+    <div class="home-tools">
+      <button id="btnDemo" class="btn btn-blue">🎧 听演示</button>
+      <button id="btnPractice" class="btn btn-green">🎹 跟弹</button>
+      <button id="btnMetro" class="btn btn-pink">🎵 节拍器</button>
+      <button id="btnReading" class="btn btn-blue">📚 认谱</button>
+    </div>
   </div>
 </div>
 
@@ -670,7 +715,7 @@
     </div>
   </div>
 </div>
-<span id="ver" title="版本号">v2.3</span>
+<span id="ver" title="版本号">v2.4</span>
 <style>#ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:#c9b8a4;z-index:1;pointer-events:none}</style>
 <!-- 微信分享卡片缩略图（页面上不可见） -->
 <img src="cover.png" alt="" width="300" height="300" style="position:absolute;left:-9999px;top:-9999px">
@@ -828,7 +873,7 @@ function saveStore(){try{localStorage.setItem('yinFuGameSave',JSON.stringify(sto
 /* ---------------- DOM ---------------- */
 const $=id=>document.getElementById(id);
 const el={
-  coins:$('coinCount'),chipList:$('chipList'),instPicker:$('instPicker'),playArea:$('playArea'),instStrip:$('instStrip'),
+  coins:$('coinCount'),instPicker:$('instPicker'),playArea:$('playArea'),instStrip:$('instStrip'),
   hudScore:$('hudScore'),hudTime:$('hudTime'),hudMode:$('hudMode'),songInfoText:$('songInfoText'),hudCombo:$('hudCombo'),
   scoreStrip:$('scoreStrip'),scoreInner:$('scoreInner'),
   winReward:$('winReward'),winSong:$('winSong'),loseScore:$('loseScore'),
@@ -841,6 +886,7 @@ const el={
   metroPie:$('metroPie'),metroEmoji:$('metroEmoji'),metroBeat:$('metroBeat'),metroHint:$('metroHint'),
   fruitList:$('fruitList'),btnMetroStart:$('btnMetroStart'),
   keysMask:$('keysMask'),keysGrid:$('keysGrid'),keysTabs:$('keysTabs'),
+  songGrid:$('songGrid'),startSong:$('startSong'),
 };
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
@@ -903,7 +949,7 @@ function guitarPlay(freq,when){
 const INSTRUMENTS={
   piano:{label:'🎹 钢琴',play:pianoPlay},
   guitar:{label:'🎸 吉他',play:guitarPlay},
-  drums:{label:'🥁 架子鼓',disabled:true,note:'即将推出'},
+  drums:{label:'🥁 架子鼓',short:'🥁 鼓',disabled:true,note:'即将推出'},
 };
 function curInst(){return INSTRUMENTS[store.instrument]&&!INSTRUMENTS[store.instrument].disabled?store.instrument:'piano';}
 // 吉他弦品：从高音弦往下找 0–7 品内的位置
@@ -969,7 +1015,7 @@ function renderInstPicker(){
   Object.keys(INSTRUMENTS).forEach(k=>{
     const ins=INSTRUMENTS[k],b=document.createElement('button');
     b.className='inst-btn'+(store.instrument===k?' sel':'');
-    b.innerHTML=ins.label+(ins.note?' <small>'+ins.note+'</small>':'');
+    b.innerHTML=(ins.short||ins.label)+(ins.note?' <small>'+ins.note+'</small>':'');
     if(ins.disabled){b.disabled=true;b.title=ins.note;}
     else b.addEventListener('click',()=>{store.instrument=k;saveStore();renderStart();toast('已切换为'+ins.label.replace(/^\S+\s*/,''));});
     box.appendChild(b);
@@ -980,42 +1026,35 @@ function renderInstPicker(){
   easy.title='开着时点哪里都算命中，适合小一点的孩子';
   easy.addEventListener('click',()=>{store.easy=!store.easy;saveStore();renderStart();toast(store.easy?'简易模式已开：点哪都算对':'简易模式已关：要点对琴键');});
   box.appendChild(easy);
-  const kb=document.createElement('button');
-  kb.className='inst-btn easy-toggle';
-  kb.textContent='⌨️ 键位';
-  kb.title='设置电脑键盘按键对应（钢琴 / 吉他分开设置）';
-  kb.addEventListener('click',()=>openKeysPanel(curInst()));
-  box.appendChild(kb);
+}
+function isOwned(lv){return !!lv.custom||store.owned.includes(lv.id);}
+// 卡片上的简谱开头（只留数字和高低八度，不画节奏）
+function songPreview(lv){
+  prepareLevel(lv);
+  return lv.events.filter(e=>e.note).slice(0,12).map(e=>{const d=degreeOf(e.note,lv);return d.deg+(d.acc?'♯':'')+(d.oct>0?"'".repeat(d.oct):"")+(d.oct<0?','.repeat(-d.oct):"");}).join(' ');
 }
 function renderStart(){
   el.coins.textContent=store.coins;
   renderInstPicker();
-  el.chipList.innerHTML='';
-  const expanded=!!store.expanded;
-  const all=allLevels();
-  let shown;
-  if(expanded){
-    shown=all;
-  }else{
-    const ownedList=all.filter(lv=>store.owned.includes(lv.id));
-    const picked=[];
-    const sel=ownedList.find(lv=>lv.id===store.selected);
-    if(sel)picked.push(sel);
-    for(const lv of ownedList){
-      if(picked.length>=2)break;
-      if(!picked.includes(lv))picked.push(lv);
-    }
-    shown=picked;
-  }
-  shown=[...shown.filter(lv=>lv.custom),...shown.filter(lv=>!lv.custom)];
-  for(const lv of shown){
-    const owned=store.owned.includes(lv.id);
-    const chip=document.createElement('button');
-    chip.className='chip'+(owned?(store.selected===lv.id?' selected':''):' locked')+(lv.custom?' custom':'');
-    chip.innerHTML=owned
-      ?'♪ '+lv.name+' <small>'+(lv.custom?'✏️':diffTag(lv.stars))+'</small>'+(lv.custom?'<span class="del" title="删除">✕</span>':'')
-      :'🔒 '+lv.name+' <small>'+lv.price+'🪙</small>';
-    chip.addEventListener('click',e=>{
+  renderSongGrid();
+  const cur=findLevel(store.selected);
+  el.startSong.textContent='♪ '+cur.name+' · ♩='+(cur.bpm||100)+(cur.custom?' · 自定义':'');
+}
+// 歌单网格：已解锁的在前（自定义歌排最前），没解锁的在后；重绘时保持滚动位置
+function renderSongGrid(){
+  const g=el.songGrid,keep=g.scrollTop;g.innerHTML='';
+  const all=allLevels(),owned=all.filter(isOwned),locked=all.filter(lv=>!isOwned(lv));
+  owned.sort((a,b)=>a.custom===b.custom?a.stars-b.stars:(a.custom?-1:1));
+  locked.sort((a,b)=>a.stars-b.stars);
+  const lab=t=>{const d=document.createElement('div');d.className='grid-lab';d.textContent=t;g.appendChild(d);};
+  const tile=lv=>{
+    const own=isOwned(lv),b=document.createElement('button');
+    b.className='song-tile wobbly'+(own?(store.selected===lv.id?' selected':''):' locked');
+    b.innerHTML=own
+      ?'<span class="st-name">♪ '+lv.name+'</span><span class="st-preview">'+songPreview(lv)+'</span><span class="st-meta">'+(lv.custom?'✏️ 自定义':diffTag(lv.stars))+' · ♩='+lv.bpm+'</span>'
+        +(lv.custom?'<span class="del" title="删除">✕</span>':'')+(store.selected===lv.id?'<span class="st-badge">▶</span>':'')
+      :'<span class="st-name">🔒 '+lv.name+'</span><span class="st-preview">'+diffTag(lv.stars)+' · ♩='+lv.bpm+'</span><span class="st-meta">'+lv.price+' 🪙 兑换</span>';
+    b.addEventListener('click',e=>{
       if(lv.custom&&e.target.closest('.del')){
         if(store.selected===lv.id){store.selected='twinkle';}
         store.custom=store.custom.filter(c=>c.id!==lv.id);
@@ -1024,23 +1063,17 @@ function renderStart(){
         toast('已删除「'+lv.name+'」');
         return;
       }
-      if(owned){store.selected=lv.id;saveStore();renderStart();}
-      else{openShop();}
+      if(own){if(store.selected!==lv.id){store.selected=lv.id;saveStore();renderStart();}}
+      else openShop();
     });
-    if(lv.custom)chip.title='点击使用，点右上角 ✕ 删除';
-    el.chipList.appendChild(chip);
-  }
-  const toggle=document.createElement('button');
-  toggle.id='btnToggleList';
-  toggle.className='chip toggle';
-  toggle.setAttribute('aria-expanded',expanded?'true':'false');
-  toggle.innerHTML=expanded
-    ?'▲ 收起列表'
-    :'▾ 展开全部 '+all.length+' 首 <small>另有 '+(all.length-shown.length)+' 首</small>';
-  toggle.addEventListener('click',()=>{store.expanded=!expanded;saveStore();renderStart();});
-  el.chipList.appendChild(toggle);
+    if(lv.custom)b.title='点击使用，点右上角 ✕ 删除';
+    g.appendChild(b);
+  };
+  lab('我的歌 · '+owned.length+' 首');
+  owned.forEach(tile);
+  if(locked.length){lab('还没解锁 · 点一下用金币兑换');locked.forEach(tile);}
+  g.scrollTop=keep;
 }
-
 /* ---------------- 自定义歌曲：简谱 → 事件 ---------------- */
 const JIANPU_PC={1:0,2:2,3:4,4:5,5:7,6:9,7:11};
 const JIANPU_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -2234,6 +2267,7 @@ $('btnStart').addEventListener('click',()=>startGame('challenge'));
 $('btnDemo').addEventListener('click',()=>startGame('demo'));
 $('btnPractice').addEventListener('click',()=>startGame('practice'));
 $('btnShop').addEventListener('click',openShop);
+$('btnKeys').addEventListener('click',()=>openKeysPanel(curInst()));
 $('btnShopBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
 $('btnWinAgain').addEventListener('click',()=>startGame('challenge'));
 $('btnWinBack').addEventListener('click',()=>{renderStart();showScreen('screen-start');});
